@@ -1,0 +1,12 @@
+# Exclude Hashnode blog post from GitHub repository
+HASHNODE_BLOG.md
+
+# OS generated files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor and temporary files
+.vscode/
+*.swp
+*.tmp
