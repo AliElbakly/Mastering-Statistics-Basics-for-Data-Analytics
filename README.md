@@ -1,6 +1,6 @@
 <div align="center">
 
-# 📊 Data Analytics Notes — Interactive Bilingual Study Notebook
+# Data Analytics Notes — Interactive Bilingual Study Notebook
 ### ملخصات تحليل البيانات التفاعلية (الرياضيات ومعادلات Excel)
 
 **A single-file, zero-dependency interactive web notebook for mastering the foundations of Statistics for Data Analytics — with instant Arabic (RTL) / English (LTR) switching, dual eye-care themes, live calculation labs, and ready-to-use Excel formulas.**
@@ -9,25 +9,25 @@
 [![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)](Data_Analytics_Notes_Bilingual.html)
 [![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)](Data_Analytics_Notes_Bilingual.html)
 [![Vanilla JS](https://img.shields.io/badge/Vanilla_JS-F7DF1E?style=for-the-badge&logo=javascript&logoColor=111827)](Data_Analytics_Notes_Bilingual.html)
-[![Bilingual](https://img.shields.io/badge/Bilingual-AR_%28RTL%29_%E2%86%94_EN_%28LTR%29-45B8A1?style=for-the-badge)](#-bilingual-rtl--ltr-engine)
-[![Single File](https://img.shields.io/badge/Architecture-Single_File_%7C_Zero_Deps-2563EB?style=for-the-badge)](#-tech-stack--design-highlights)
-[![Themes](https://img.shields.io/badge/Themes-Dark_Slate_%26_Warm_Paper-EAB308?style=for-the-badge)](#-visual-preview)
+[![Bilingual](https://img.shields.io/badge/Bilingual-AR_%28RTL%29_%E2%86%94_EN_%28LTR%29-45B8A1?style=for-the-badge)](#bilingual-rtl--ltr-engine)
+[![Single File](https://img.shields.io/badge/Architecture-Single_File_%7C_Zero_Deps-2563EB?style=for-the-badge)](#tech-stack--design-highlights)
+[![Themes](https://img.shields.io/badge/Themes-Dark_Slate_%26_Warm_Paper-EAB308?style=for-the-badge)](#visual-preview)
 
-### 🌐 [Open Live Interactive Notebook on GitHub Pages →](https://alielbakly.github.io/Mastering-Statistics-Basics-for-Data-Analytics/)
+### [Open Live Interactive Notebook on GitHub Pages →](https://alielbakly.github.io/Mastering-Statistics-Basics-for-Data-Analytics/)
 
 [Live Demo](https://alielbakly.github.io/Mastering-Statistics-Basics-for-Data-Analytics/) •
-[Visual Preview](#-visual-preview) •
-[Key Features](#-key-features) •
-[Topics Covered](#-topics-covered) •
-[Quick Start](#-quick-start--how-to-use) •
-[Project Structure](#-project-structure) •
-[Tech Stack](#-tech-stack--design-highlights)
+[Visual Preview](#visual-preview) •
+[Key Features](#key-features) •
+[Topics Covered](#topics-covered) •
+[Quick Start](#quick-start--how-to-use) •
+[Project Structure](#project-structure) •
+[Tech Stack](#tech-stack--design-highlights)
 
 </div>
 
 ---
 
-## 🎯 Overview & Why This Project?
+## Overview & Why This Project?
 
 **Data Analytics Notes** (`Data_Analytics_Notes_Bilingual.html`) is a self-contained interactive study guide covering **Module 01: Basics of Statistics** for aspiring data analysts, students, and self-learners.
 
@@ -39,19 +39,19 @@
 
 ---
 
-## 📸 Visual Preview
+## Visual Preview
 
 ### 1. Hero, Quick Cheat Sheet & Dual Themes
 
 | Dark Slate — Eye-Care Mode (Default Arabic RTL) | Warm Day Paper Mode (Light Theme, Arabic RTL) |
 | :---: | :---: |
 | ![Dark Slate Eye-Care Mode hero in Arabic RTL with live search, spiral Formula and Excel Cheat Sheet, and 6 topic cards](assets/screenshots/01-hero-arabic-dark.png) | ![Warm Day Paper Mode light theme in Arabic RTL showing cream canvas, spiral Formula Cheat Sheet, and topic cards](assets/screenshots/02-day-paper-mode.png) |
-| *Default calm dark slate canvas (`#18232C`) with sticky navigation, live concept/formula search, quick-jump chips, spiral Formula & Excel Cheat Sheet, and 6 topic cards.* | *One-click `☀️ Warm Paper` toggle (`body.day-paper-mode`) transitions the surrounding workspace to a soft warm parchment palette (`#EAE4D3`) for daylight reading.* |
+| *Default calm dark slate canvas (`#18232C`) with sticky navigation, live concept/formula search, quick-jump chips, spiral Formula & Excel Cheat Sheet, and 6 topic cards.* | *One-click `Warm Paper` toggle (`body.day-paper-mode`) transitions the surrounding workspace to a soft warm parchment palette (`#EAE4D3`) for daylight reading.* |
 
 ### 2. Full Bilingual Support (Arabic RTL ↔ English LTR)
 
 ![Full English LTR bilingual view in Dark Slate Eye-Care Mode showing mirrored hero layout, Plus Jakarta Sans typography, and English Formula Cheat Sheet](assets/screenshots/03-english-ltr-view.png)
-*Clicking `🌐 English` switches `<html lang="en" dir="ltr">`, swaps typography from `Cairo` to `Plus Jakarta Sans`, mirrors the grid layout, and translates every heading, label, formula card, and interactive widget.*
+*Clicking `English` switches `<html lang="en" dir="ltr">`, swaps typography from `Cairo` to `Plus Jakarta Sans`, mirrors the grid layout, and translates every heading, label, formula card, and interactive widget.*
 
 ### 3. Interactive Study Labs & Graded Exam
 
@@ -69,22 +69,22 @@
 
 ---
 
-## ✨ Key Features
+## Key Features
 
-### 🌐 Bilingual RTL / LTR Engine
-- **Instant Toggle (`🌐 English` / `العربية`):** Dynamically updates `document.documentElement.lang` and `dir` (`rtl` ↔ `ltr`), switches font families (`Cairo` ↔ `Plus Jakarta Sans`), translates all `[data-i18n]` elements and search placeholders, and re-renders active interactive labs without losing your selected dataset or exam answers.
+### Bilingual RTL / LTR Engine
+- **Instant Toggle (`English` / `العربية`):** Dynamically updates `document.documentElement.lang` and `dir` (`rtl` ↔ `ltr`), switches font families (`Cairo` ↔ `Plus Jakarta Sans`), translates all `[data-i18n]` elements and search placeholders, and re-renders active interactive labs without losing your selected dataset or exam answers.
 - **Bidirectional-Safe Formulas:** Mathematical expressions and Excel functions stay cleanly formatted in left-to-right monospace (`.mono`, `.math-pill`, `.excel-pill`) even inside Arabic RTL paragraphs.
 
-### 🎨 Dual Eye-Care Themes & Spiral Notebook UI
+### Dual Eye-Care Themes & Spiral Notebook UI
 - **Eye-Care Dark Slate (Default):** Deep slate navbar (`#111A21`) and slate canvas (`#18232C`) with subtle translucent borders and teal-mint (`#45B8A1`) accents.
-- **Warm Day Paper Mode (`☀️ Warm Paper`):** Toggles `body.day-paper-mode` to a warm beige parchment canvas (`#EAE4D3`) and soft ivory cards (`#F6F2E6`).
+- **Warm Day Paper Mode (`Warm Paper`):** Toggles `body.day-paper-mode` to a warm beige parchment canvas (`#EAE4D3`) and soft ivory cards (`#F6F2E6`).
 - **Spiral-Bound Dot-Grid Cards:** Every chapter sits inside a cream paper card (`#F6F2E6`) styled with CSS-drawn spiral binder rings and an `18px × 18px` radial dot grid.
 
-### 🔍 Live Concept & Formula Search + Quick Navigation
+### Live Concept & Formula Search + Quick Navigation
 - **Instant Filtering:** Type any Arabic or English concept, Greek symbol, or Excel function (e.g., `STDEV.S`, `VAR.P`, `Median`, `Sigma`, `CORREL`) into the hero search bar to filter `.searchable-block` chapters in real time.
 - **Multi-Entry Navigation:** Sticky top navbar, quick-jump hero topic chips, and a responsive 6-card **Browse by Topic** grid with smooth scrolling.
 
-### 🧪 Five Hands-On Interactive Components
+### Five Hands-On Interactive Components
 1. **Clickable Data Types Tree (Topic 01):** Explore 7 clickable nodes (`Data` → `Qualitative`/`Quantitative` → `Nominal`, `Ordinal`, `Discrete`, `Continuous`) with dynamic callout details and Excel formula suggestions.
 2. **Central Tendency Calculation Lab (Topic 02):** Compare Odd (`[4, 4, 6, 7, 9]`), Even (`[4, 4, 6, 8, 9, 11]`), and Outlier (`[4, 4, 6, 7, 49]`) datasets with sorted chip highlights and step-by-step Mean, Median (both odd & even rules), and Mode breakdowns.
 3. **Worked Dispersion & Variance Table (Topic 03):** Toggle between **Tightly Clustered** (`[8, 9, 10, 11, 12]`, $s^2 = 2.50$, $s = 1.58$, Range = `4`) and **Widely Spread** (`[2, 5, 10, 15, 18]`, $s^2 = 44.50$, $s = 6.67$, Range = `16`) to inspect every row of $x$, $\bar{x}$, $(x - \bar{x})$, and $(x - \bar{x})^2$, complete with Bessel's correction ($n - 1$ vs. $N$) explanation.
@@ -93,41 +93,41 @@
 
 ---
 
-## 📚 Topics Covered
+## Topics Covered
 
 ### Curriculum Tree
 
 ```text
-📊 Data Analytics Notes — Basics of Statistics (01)
-├── 📌 Hero Quick Cheat Sheet
+Data Analytics Notes — Basics of Statistics (01)
+├── Hero Quick Cheat Sheet
 │   └── Mean (x̄ = Σx / n) • Median (Rank = (n+1)/2) • Variance (s²) • Std Dev (s = √s²)
-├── 🌳 Topic 01: Data Types Tree (شجرة أنواع البيانات)
+├── Topic 01: Data Types Tree (شجرة أنواع البيانات)
 │   ├── Qualitative / الوصفية (=COUNTIF)
 │   │   ├── Nominal / اسمية (Labels without order — City, Blood Type, Color)
 │   │   └── Ordinal / ترتيبية (Ranked order — Ratings, Education Level • =MEDIAN)
 │   └── Quantitative / الرقمية (=AVERAGE, =STDEV.S)
 │       ├── Discrete / منفصلة (Countable integers — Customers, Units Sold • =SUM, =COUNT)
 │       └── Continuous / متصلة (Measured decimals — Height, Weight, Temp • =AVERAGE, =STDEV.S)
-├── 🧮 Topic 02: Measures of Central Tendency (مقاييس النزعة المركزية)
+├── Topic 02: Measures of Central Tendency (مقاييس النزعة المركزية)
 │   ├── Arithmetic Mean & Summation Symbol (Σ) • =AVERAGE()
 │   ├── Median — Odd Count (n+1)/2 & Even Count Mid-Pair Average • =MEDIAN()
 │   ├── Mode — Highest Frequency & #N/A case • =MODE.SNGL()
 │   └── Outlier Impact Lab ([4, 4, 6, 7, 9] vs. [4, 4, 6, 8, 9, 11] vs. [4, 4, 6, 7, 49])
-├── 📏 Topic 03: Variance, Standard Deviation & Range (التباين والانحراف المعياري)
+├── Topic 03: Variance, Standard Deviation & Range (التباين والانحراف المعياري)
 │   ├── Step-by-Step Squared Deviations Table: x, x̄, (x - x̄), (x - x̄)²
 │   ├── Sample (s², s — Bessel's n - 1) vs. Population (σ², σ — N)
 │   ├── Excel Functions: =VAR.S(), =VAR.P(), =STDEV.S(), =STDEV.P()
 │   └── Range (Max - Min) • =MAX() - MIN()
-├── 🛝 Topic 04: Skewness — Distribution Shape & Tails (الالتواء والزحليقة)
+├── Topic 04: Skewness — Distribution Shape & Tails (الالتواء والزحليقة)
 │   ├── Symmetric / Normal (Mean = Median = Mode, SKEW ≈ 0)
 │   ├── Right-Skewed / Positive (Mean > Median > Mode, SKEW > 0)
 │   ├── Left-Skewed / Negative (Mean < Median < Mode, SKEW < 0)
 │   └── Excel Function: =SKEW()
-├── 🤝 Topic 05: Correlation & Causation (الارتباط ومعامله)
+├── Topic 05: Correlation & Causation (الارتباط ومعامله)
 │   ├── Positive Correlation (0 < r ≤ +1) • Negative (-1 ≤ r < 0) • Zero (r ≈ 0)
 │   ├── Excel Function: =CORREL(array1, array2)
 │   └── Golden Rule: Correlation ≠ Causation (Confounding Variables)
-└── 📝 Topic 06: Comprehensive Interactive Exam (الاختبار التفاعلي الشامل)
+└── Topic 06: Comprehensive Interactive Exam (الاختبار التفاعلي الشامل)
     └── 10 Bilingual Math & Applied MCQs + Instant Grading & Explanations
 ```
 
@@ -148,14 +148,14 @@
 
 ---
 
-## 🚀 Quick Start / How to Use
+## Quick Start / How to Use
 
 No build tools, package managers, or backend servers are required.
 
 ### Option 1: Launch the Live Demo (Instant)
 Open the hosted interactive notebook directly in your browser — no download needed:
 
-👉 **[https://alielbakly.github.io/Mastering-Statistics-Basics-for-Data-Analytics/](https://alielbakly.github.io/Mastering-Statistics-Basics-for-Data-Analytics/)**
+**[https://alielbakly.github.io/Mastering-Statistics-Basics-for-Data-Analytics/](https://alielbakly.github.io/Mastering-Statistics-Basics-for-Data-Analytics/)**
 
 ### Option 2: Clone & Open Locally
 ```bash
@@ -175,7 +175,7 @@ python -m http.server 8000
 npx serve .
 ```
 
-Use the top navigation bar to switch between **🌐 English / العربية** and **🌙 Eye-Care Mode / ☀️ Warm Paper**.
+Use the top navigation bar to switch between **English / العربية** and **Eye-Care Mode / Warm Paper**.
 
 ### Option 3: GitHub Pages Deployment (Pre-Configured)
 This repository is ready for automated static hosting via **GitHub Actions**:
@@ -186,7 +186,7 @@ This repository is ready for automated static hosting via **GitHub Actions**:
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```text
 Mastering-Statistics-Basics-for-Data-Analytics/
@@ -210,7 +210,7 @@ Mastering-Statistics-Basics-for-Data-Analytics/
 
 ---
 
-## 🔧 Tech Stack & Design Highlights
+## Tech Stack & Design Highlights
 
 | Layer | Details |
 | :--- | :--- |
@@ -225,6 +225,6 @@ Mastering-Statistics-Basics-for-Data-Analytics/
 
 <div align="center">
 
-✦ **Data Analytics Notes** • *Designed with a calm Eye-Care palette, real math formulas, and Excel functions* ✦
+**Data Analytics Notes** • *Designed with a calm Eye-Care palette, real math formulas, and Excel functions*
 
 </div>
