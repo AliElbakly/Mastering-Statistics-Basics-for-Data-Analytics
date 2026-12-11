@@ -48,8 +48,15 @@ function buildHeaders(request, env, extra = {}) {
   const originHeader = (request.headers.get('origin') || '').trim().replace(/\/+$/, '');
   if (originHeader) {
     const allowedOrigins = getAllowedOrigins(env);
-    if (allowedOrigins.includes(originHeader)) {
-      headers.set('Access-Control-Allow-Origin', originHeader);
+    let matchedOrigin = '';
+    for (const candidate of allowedOrigins) {
+      if (candidate === originHeader) {
+        matchedOrigin = candidate;
+        break;
+      }
+    }
+    if (matchedOrigin) {
+      headers.set('Access-Control-Allow-Origin', matchedOrigin);
       headers.set('Vary', 'Origin');
       headers.set('Access-Control-Allow-Methods', 'POST, OPTIONS');
       headers.set('Access-Control-Allow-Headers', 'Content-Type');

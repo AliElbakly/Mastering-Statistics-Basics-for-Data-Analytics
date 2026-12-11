@@ -7,12 +7,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@nlux/themes@2.17.1/nova.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@nlux/themes@2.17.1/nova.css" integrity="sha384-yeHXp/4HvOGB8cngEQgEnyFz9QpVwuBCjnQZtH5OsacIQ2iXYw8ZsWeO20vIQ+It" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
+  <!-- Tailwind Play CDN does not return Access-Control-Allow-Origin headers, so browser SRI enforcement cannot be enabled without breaking Tailwind -->
+  <!-- nosemgrep: html.security.audit.missing-integrity.missing-integrity, html.security.audit.missing-integrity -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/marked@18.4.1/lib/marked.umd.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/@nlux/core@2.17.1/umd/nlux-core.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/marked@18.4.1/lib/marked.umd.js" integrity="sha384-SJ+I3dJg+sJEce9OVHQmvC9rdBsK1s2PWpTgyRszuNqNkiAqsN0HivO/4vjD7EE9" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@nlux/core@2.17.1/umd/nlux-core.js" integrity="sha384-NevkeZTWFrPunPhDtZqAcw4a2kjvGYqnKHdWnGZG3yVsqqMXrR7HI57IE2Xp+vaP" crossorigin="anonymous"></script>
   <script>
     tailwind.config = {
       theme: {
