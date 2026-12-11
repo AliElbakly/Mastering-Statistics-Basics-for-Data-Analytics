@@ -1,11 +1,11 @@
-import { GoogleGenAI } from '@google/genai';
-
+const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 const DEFAULT_PRIMARY_MODEL = 'gemini-3.5-flash-lite';
 const FALLBACK_MODELS = [
   'gemini-3.5-flash-lite',
   'gemini-3.5-flash',
   'gemini-3.8-flash'
 ];
+const MAX_BODY_BYTES = 32 * 1024;
 const MAX_MESSAGE_CHARS = 300;
 const MAX_LESSON_CONTEXT_CHARS = 4000;
 const MAX_HISTORY_MESSAGES = 4;
@@ -18,14 +18,16 @@ const PLACEHOLDER_KEYS = new Set(['YOUR_KEY_HERE', 'YOUR_API_KEY', 'REPLACE_ME']
 
 const rateLimitStore = new Map();
 
-function getModelCandidates() {
-  const configured = (process.env.GEMINI_MODEL || '').trim();
-  const list = configured ? [configured, ...FALLBACK_MODELS] : [DEFAULT_PRIMARY_MODEL, ...FALLBACK_MODELS];
+function getModelCandidates(env) {
+  const configured = typeof env?.GEMINI_MODEL === 'string' ? env.GEMINI_MODEL.trim() : '';
+  const list = configured
+    ? [configured, ...FALLBACK_MODELS]
+    : [DEFAULT_PRIMARY_MODEL, ...FALLBACK_MODELS];
   return [...new Set(list.filter(Boolean))];
 }
 
-function getAllowedOrigins() {
-  const raw = (process.env.ALLOWED_ORIGINS || '').trim();
+function getAllowedOrigins(env) {
+  const raw = typeof env?.ALLOWED_ORIGINS === 'string' ? env.ALLOWED_ORIGINS.trim() : '';
   if (!raw) return [];
   return raw
     .split(',')
@@ -33,38 +35,51 @@ function getAllowedOrigins() {
     .filter(Boolean);
 }
 
-function applySecurityAndCorsHeaders(req, res) {
-  res.setHeader('Allow', 'POST, OPTIONS');
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
-  res.setHeader('Referrer-Policy', 'no-referrer');
-  res.setHeader('Cache-Control', 'no-store');
+function buildHeaders(request, env, extra = {}) {
+  const headers = new Headers({
+    Allow: 'POST, OPTIONS',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'no-referrer',
+    'Cache-Control': 'no-store',
+    ...extra
+  });
 
-  const originHeader = typeof req.headers?.origin === 'string'
-    ? req.headers.origin.trim().replace(/\/+$/, '')
-    : '';
-  if (!originHeader) return;
-
-  const allowedOrigins = getAllowedOrigins();
-  if (allowedOrigins.includes(originHeader)) {
-    res.setHeader('Access-Control-Allow-Origin', originHeader);
-    res.setHeader('Vary', 'Origin');
-    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  const originHeader = (request.headers.get('origin') || '').trim().replace(/\/+$/, '');
+  if (originHeader) {
+    const allowedOrigins = getAllowedOrigins(env);
+    if (allowedOrigins.includes(originHeader)) {
+      headers.set('Access-Control-Allow-Origin', originHeader);
+      headers.set('Vary', 'Origin');
+      headers.set('Access-Control-Allow-Methods', 'POST, OPTIONS');
+      headers.set('Access-Control-Allow-Headers', 'Content-Type');
+    }
   }
+
+  return headers;
 }
 
-function getClientIp(req) {
-  const forwarded = req.headers?.['x-forwarded-for'];
-  if (typeof forwarded === 'string' && forwarded.trim()) {
+function jsonResponse(request, env, status, payload) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: buildHeaders(request, env, {
+      'Content-Type': 'application/json; charset=utf-8'
+    })
+  });
+}
+
+function getClientIp(request) {
+  const cfIp = request.headers.get('cf-connecting-ip');
+  if (cfIp && cfIp.trim()) return cfIp.trim();
+  const forwarded = request.headers.get('x-forwarded-for');
+  if (forwarded && forwarded.trim()) {
     return forwarded.split(',')[0].trim();
   }
-  return req.socket?.remoteAddress || 'unknown';
+  return 'unknown';
 }
 
 function isRateLimited(ip) {
   const now = Date.now();
-  // Prune expired entries occasionally to bound memory in warm serverless instances
   if (rateLimitStore.size > 500) {
     for (const [key, entry] of rateLimitStore.entries()) {
       if (now >= entry.resetAt) rateLimitStore.delete(key);
@@ -81,7 +96,9 @@ function isRateLimited(ip) {
 
 function buildSystemInstruction({ lessonContext, lang, track }) {
   const uiLangLabel = lang === 'en' ? 'English' : 'Arabic';
-  const trackLine = track ? `Active Platform Track: ${track}` : 'Active Platform Track: Statistics & Data Analytics';
+  const trackLine = track
+    ? `Active Platform Track: ${track}`
+    : 'Active Platform Track: Statistics & Data Analytics';
 
   const baseRules = `You are the Cognitive AI Tutor for the "Data Analytic Notes" interactive bilingual self-learning platform.
 
@@ -192,54 +209,11 @@ function sanitizeHistory(rawHistory) {
     }
   }
 
-  // Ensure the final entry before the new user prompt isn't another user entry.
   if (cleaned.length > 0 && cleaned[cleaned.length - 1].role === 'user') {
     cleaned.pop();
   }
 
   return cleaned;
-}
-
-async function parseRequestBody(req) {
-  if (req.body !== undefined && req.body !== null) {
-    if (typeof req.body === 'object' && !Buffer.isBuffer(req.body)) {
-      return req.body;
-    }
-    const raw = Buffer.isBuffer(req.body) ? req.body.toString('utf8') : String(req.body);
-    return raw.trim() ? JSON.parse(raw) : {};
-  }
-
-  if (typeof req.on !== 'function') {
-    return {};
-  }
-
-  const chunks = [];
-  let totalBytes = 0;
-  const MAX_BODY_BYTES = 32 * 1024;
-
-  for await (const chunk of req) {
-    const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-    totalBytes += buf.length;
-    if (totalBytes > MAX_BODY_BYTES) {
-      const err = new Error('Payload too large');
-      err.statusCode = 413;
-      throw err;
-    }
-    chunks.push(buf);
-  }
-
-  const rawBody = Buffer.concat(chunks).toString('utf8').trim();
-  return rawBody ? JSON.parse(rawBody) : {};
-}
-
-function sendJson(res, statusCode, payload) {
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-store');
-  res.statusCode = statusCode;
-  if (typeof res.json === 'function') {
-    return res.json(payload);
-  }
-  return res.end(JSON.stringify(payload));
 }
 
 function isPlaceholderOrMissingKey(apiKey) {
@@ -305,70 +279,94 @@ function classifyUpstreamError(err) {
   };
 }
 
-async function generateWithTimeout(ai, modelName, contents, systemInstruction) {
-  let timerId;
-  const timeoutPromise = new Promise((_, reject) => {
-    timerId = setTimeout(() => {
-      const err = new Error('Model response timeout');
-      err.status = 504;
-      reject(err);
-    }, PER_MODEL_TIMEOUT_MS);
-  });
+async function callGeminiModel(apiKey, modelName, contents, systemInstruction) {
+  const controller = new AbortController();
+  const timerId = setTimeout(() => controller.abort(), PER_MODEL_TIMEOUT_MS);
 
   try {
-    return await Promise.race([
-      ai.models.generateContent({
-        model: modelName,
+    const endpoint = `${GEMINI_API_BASE}/${encodeURIComponent(modelName)}:generateContent`;
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey
+      },
+      signal: controller.signal,
+      body: JSON.stringify({
+        systemInstruction: {
+          parts: [{ text: systemInstruction }]
+        },
         contents,
-        config: {
-          systemInstruction,
+        generationConfig: {
           maxOutputTokens: MAX_OUTPUT_TOKENS,
           temperature: 0.4
         }
-      }),
-      timeoutPromise
-    ]);
+      })
+    });
+
+    const data = await response.json().catch(() => null);
+
+    if (!response.ok) {
+      const errMsg = data?.error?.message || `Upstream HTTP ${response.status}`;
+      const err = new Error(errMsg);
+      err.status = response.status;
+      throw err;
+    }
+
+    const parts = data?.candidates?.[0]?.content?.parts;
+    const replyText = Array.isArray(parts)
+      ? parts
+          .filter((part) => !part?.thought && typeof part?.text === 'string')
+          .map((part) => part.text)
+          .join('')
+          .trim()
+      : '';
+
+    return replyText;
+  } catch (err) {
+    if (err?.name === 'AbortError') {
+      const timeoutErr = new Error('Model response timeout');
+      timeoutErr.status = 504;
+      throw timeoutErr;
+    }
+    throw err;
   } finally {
     clearTimeout(timerId);
   }
 }
 
-export default async function handler(req, res) {
-  applySecurityAndCorsHeaders(req, res);
+export async function onRequestOptions(context) {
+  return new Response(null, {
+    status: 204,
+    headers: buildHeaders(context.request, context.env)
+  });
+}
 
-  if (req.method === 'OPTIONS') {
-    res.statusCode = 204;
-    return res.end();
-  }
+export async function onRequestPost(context) {
+  const { request, env } = context;
 
-  if (req.method !== 'POST') {
-    return sendJson(res, 405, {
-      error: 'Method not allowed. Use POST.',
-      errorAr: 'الطريقة غير مسموح بها. استخدم POST.',
-      code: 'METHOD_NOT_ALLOWED'
-    });
-  }
-
-  if (isRateLimited(getClientIp(req))) {
-    return sendJson(res, 429, {
+  if (isRateLimited(getClientIp(request))) {
+    return jsonResponse(request, env, 429, {
       error: 'Too many requests. Please wait a minute before asking another question.',
       errorAr: 'عدد الطلبات مرتفع جداً. يرجى الانتظار دقيقة قبل إرسال سؤال جديد.',
       code: 'CLIENT_RATE_LIMITED'
     });
   }
 
+  const contentLengthHeader = Number(request.headers.get('content-length') || 0);
+  if (Number.isFinite(contentLengthHeader) && contentLengthHeader > MAX_BODY_BYTES) {
+    return jsonResponse(request, env, 413, {
+      error: 'Request payload is too large.',
+      errorAr: 'حجم بيانات الطلب كبير جداً.',
+      code: 'PAYLOAD_TOO_LARGE'
+    });
+  }
+
   let body;
   try {
-    body = await parseRequestBody(req);
-  } catch (err) {
-    if (err?.statusCode === 413) {
-      return sendJson(res, 413, {
-        error: 'Request payload is too large.',
-        errorAr: 'حجم بيانات الطلب كبير جداً.',
-        code: 'PAYLOAD_TOO_LARGE'
-      });
-    }
-    return sendJson(res, 400, {
+    body = await request.json();
+  } catch {
+    return jsonResponse(request, env, 400, {
       error: 'Invalid JSON request body.',
       errorAr: 'تنسيق بيانات الطلب (JSON) غير صالح.',
       code: 'INVALID_JSON'
@@ -376,7 +374,7 @@ export default async function handler(req, res) {
   }
 
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
-    return sendJson(res, 400, {
+    return jsonResponse(request, env, 400, {
       error: 'Request body must be a JSON object.',
       errorAr: 'يجب أن يكون الطلب كائن JSON صالحاً.',
       code: 'INVALID_BODY'
@@ -385,7 +383,7 @@ export default async function handler(req, res) {
 
   const rawMessage = typeof body.message === 'string' ? body.message.trim() : '';
   if (!rawMessage) {
-    return sendJson(res, 400, {
+    return jsonResponse(request, env, 400, {
       error: 'Message cannot be empty.',
       errorAr: 'يرجى كتابة سؤالك قبل الإرسال.',
       code: 'EMPTY_MESSAGE'
@@ -393,7 +391,7 @@ export default async function handler(req, res) {
   }
 
   if (rawMessage.length > MAX_MESSAGE_CHARS) {
-    return sendJson(res, 400, {
+    return jsonResponse(request, env, 400, {
       error: `Message exceeds the ${MAX_MESSAGE_CHARS}-character limit.`,
       errorAr: `الرسالة تتجاوز الحد الأقصى المسموح به (${MAX_MESSAGE_CHARS} حرف).`,
       code: 'MESSAGE_TOO_LONG',
@@ -402,11 +400,11 @@ export default async function handler(req, res) {
     });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = env?.GEMINI_API_KEY;
   if (isPlaceholderOrMissingKey(apiKey)) {
-    return sendJson(res, 500, {
-      error: 'AI Tutor API key is not configured on the server. Set GEMINI_API_KEY in .env.local or Vercel Environment Variables.',
-      errorAr: 'مفتاح الذكاء الاصطناعي غير مضبوط على الخادم. يرجى إضافة GEMINI_API_KEY في ملف .env.local أو إعدادات Vercel.',
+    return jsonResponse(request, env, 500, {
+      error: 'AI Tutor API key is not configured on the server. Set GEMINI_API_KEY in .dev.vars or Cloudflare Pages Environment Variables.',
+      errorAr: 'مفتاح الذكاء الاصطناعي غير مضبوط على الخادم. يرجى إضافة GEMINI_API_KEY في ملف .dev.vars أو إعدادات Cloudflare Pages.',
       code: 'API_KEY_NOT_CONFIGURED'
     });
   }
@@ -422,29 +420,20 @@ export default async function handler(req, res) {
     { role: 'user', parts: [{ text: rawMessage }] }
   ];
 
-  const ai = new GoogleGenAI({ apiKey: apiKey.trim() });
-  const candidates = getModelCandidates();
+  const candidates = getModelCandidates(env);
   let lastError = null;
 
   for (let i = 0; i < candidates.length; i += 1) {
     const modelName = candidates[i];
     try {
-      const response = await generateWithTimeout(ai, modelName, contents, systemInstruction);
-
-      const replyText = (
-        typeof response?.text === 'string'
-          ? response.text
-          : response?.candidates?.[0]?.content?.parts
-              ?.map((part) => (typeof part?.text === 'string' ? part.text : ''))
-              .join('') || ''
-      ).trim();
+      const replyText = await callGeminiModel(apiKey.trim(), modelName, contents, systemInstruction);
 
       if (!replyText) {
         lastError = new Error('Empty upstream response');
         continue;
       }
 
-      return sendJson(res, 200, {
+      return jsonResponse(request, env, 200, {
         reply: replyText,
         model: modelName
       });
@@ -459,9 +448,17 @@ export default async function handler(req, res) {
   }
 
   const mapped = classifyUpstreamError(lastError);
-  return sendJson(res, mapped.statusCode, {
+  return jsonResponse(request, env, mapped.statusCode, {
     error: mapped.error,
     errorAr: mapped.errorAr,
     code: mapped.code
+  });
+}
+
+export async function onRequest(context) {
+  return jsonResponse(context.request, context.env, 405, {
+    error: 'Method not allowed. Use POST.',
+    errorAr: 'الطريقة غير مسموح بها. استخدم POST.',
+    code: 'METHOD_NOT_ALLOWED'
   });
 }

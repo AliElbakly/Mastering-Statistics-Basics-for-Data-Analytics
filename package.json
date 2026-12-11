@@ -6,7 +6,8 @@
   "description": "Data Analytic Notes — personal bilingual self-learning notebook with interactive review tools and an AI Study Tutor.",
   "scripts": {
     "dev": "node scripts/dev-server.mjs",
-    "check:api": "node --check api/chat.js",
+    "dev:wrangler": "npx wrangler pages dev .",
+    "check:api": "node --check functions/api/chat.js",
     "check:dev": "node --check scripts/dev-server.mjs",
     "security:check": "node scripts/security-check.mjs"
   },

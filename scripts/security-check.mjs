@@ -26,20 +26,22 @@ function runGit(args) {
   return execFileSync('git', args, { cwd: ROOT_DIR, encoding: 'utf8' }).trim();
 }
 
-console.log('=== 1. Git Secret & .env Protection Check ===');
+console.log('=== 1. Git Secret & .env / .dev.vars Protection Check ===');
 try {
-  const trackedEnv = runGit(['ls-files', '.env*']);
-  if (trackedEnv) {
-    fail(`Environment file is tracked by Git: ${trackedEnv}`);
+  const trackedSecrets = runGit(['ls-files', '.env*', '.dev.vars', '.dev.vars.local']);
+  if (trackedSecrets) {
+    fail(`Environment secret file is tracked by Git: ${trackedSecrets}`);
   } else {
-    pass('No .env* files are tracked by Git.');
+    pass('No .env* or .dev.vars secret files are tracked by Git.');
   }
 
-  try {
-    runGit(['check-ignore', '.env.local']);
-    pass('.env.local is properly ignored by .gitignore.');
-  } catch {
-    fail('.env.local is NOT ignored by .gitignore!');
+  for (const secretFile of ['.env', '.env.local', '.dev.vars']) {
+    try {
+      runGit(['check-ignore', secretFile]);
+      pass(`${secretFile} is properly ignored by .gitignore.`);
+    } catch {
+      fail(`${secretFile} is NOT ignored by .gitignore!`);
+    }
   }
 } catch (err) {
   warn(`Could not run git ignore/ls-files check: ${err.message}`);

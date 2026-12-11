@@ -3604,10 +3604,10 @@
               { label: 'المجتمع مقابل العينة', prompt: 'ما الفرق بين المجتمع (Population) والعينة (Sample)؟' }
             ],
             errTooLong: 'الرسالة تتجاوز الحد الأقصى (300 حرف). يرجى اختصار سؤالك.',
-            errFileProtocol: 'المساعد الذكي يحتاج تشغيل الخادم المحلي حتى يعمل المسار `/api/chat`.\n\nشغّل الأمر التالي في مجلد المشروع ثم افتح `http://127.0.0.1:3000`:\n```bash\nnpm run dev\n```\nأو انشر المنصة على **Vercel** مع إضافة `GEMINI_API_KEY` في إعدادات البيئة.',
-            errStaticHost: 'خادم المساعد (`/api/chat`) غير متاح على هذه الاستضافة الثابتة (مثل GitHub Pages).\n\nلتشغيل المساعد أونلاين، اربط المستودع بمنصة **Vercel** وأضف `GEMINI_API_KEY` في Environment Variables، أو شغّله محلياً عبر `npm run dev`.',
+            errFileProtocol: 'المساعد الذكي يحتاج تشغيل الخادم المحلي حتى يعمل المسار `/api/chat`.\n\nشغّل الأمر التالي في مجلد المشروع ثم افتح `http://127.0.0.1:3000`:\n```bash\nnpm run dev\n```\nأو انشر المنصة على **Cloudflare Pages** مع إضافة `GEMINI_API_KEY` في إعدادات البيئة.',
+            errStaticHost: 'خادم المساعد (`/api/chat`) غير متاح على هذه الاستضافة الثابتة (مثل GitHub Pages).\n\nلتشغيل المساعد أونلاين، اربط المستودع بمنصة **Cloudflare Pages** وأضف `GEMINI_API_KEY` في Environment Variables، أو شغّله محلياً عبر `npm run dev`.',
             errTimeout: 'استغرق الرد وقتاً أطول من المعتاد. يرجى إعادة إرسال سؤالك مرة أخرى.',
-            errUnavailable: 'تعذّر الاتصال بخادم المساعد (`/api/chat`). تأكد من تشغيل `npm run dev` محلياً أو النشر عبر Vercel مع ضبط `GEMINI_API_KEY`.'
+            errUnavailable: 'تعذّر الاتصال بخادم المساعد (`/api/chat`). تأكد من تشغيل `npm run dev` محلياً أو النشر عبر Cloudflare Pages مع ضبط `GEMINI_API_KEY`.'
           };
         }
         return {
@@ -3621,10 +3621,10 @@
             { label: 'Population vs. Sample', prompt: 'What is the difference between Population and Sample?' }
           ],
           errTooLong: 'Your message exceeds the 300-character limit. Please shorten it.',
-          errFileProtocol: 'The AI Tutor needs a local server so `/api/chat` can run (opening the HTML via `file://` cannot run serverless APIs).\n\nRun this in your project folder and open `http://127.0.0.1:3000`:\n```bash\nnpm run dev\n```\nOr deploy on **Vercel** with `GEMINI_API_KEY` configured.',
-          errStaticHost: 'The `/api/chat` endpoint is not available on static hosting (such as GitHub Pages).\n\nTo enable the live AI Tutor online, deploy this repository to **Vercel** with `GEMINI_API_KEY` in Environment Variables, or run `npm run dev` locally.',
+          errFileProtocol: 'The AI Tutor needs a local server so `/api/chat` can run (opening the HTML via `file://` cannot run Pages Functions).\n\nRun this in your project folder and open `http://127.0.0.1:3000`:\n```bash\nnpm run dev\n```\nOr deploy on **Cloudflare Pages** with `GEMINI_API_KEY` configured.',
+          errStaticHost: 'The `/api/chat` endpoint is not available on static-only hosting (such as GitHub Pages).\n\nTo enable the live AI Tutor online, deploy this repository to **Cloudflare Pages** with `GEMINI_API_KEY` in Environment Variables, or run `npm run dev` locally.',
           errTimeout: 'The AI Tutor took too long to respond. Please try sending your question again.',
-          errUnavailable: 'Could not reach `/api/chat`. Run `npm run dev` locally or deploy on Vercel with `GEMINI_API_KEY` configured.'
+          errUnavailable: 'Could not reach `/api/chat`. Run `npm run dev` locally or deploy on Cloudflare Pages with `GEMINI_API_KEY` configured.'
         };
       }
 

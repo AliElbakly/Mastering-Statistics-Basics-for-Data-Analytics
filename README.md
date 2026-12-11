@@ -30,24 +30,26 @@ As I learn new topics across **Statistics**, **Microsoft Excel**, **SQL**, and *
 npm install
 ```
 
-To enable the AI Study Tutor locally, create a `.env.local` file in the project root (ignored by `.gitignore` and never committed):
+To enable the AI Study Tutor locally, copy `.dev.vars.example` to `.dev.vars` (ignored by `.gitignore` and never committed) and add your key:
 
 ```env
-GEMINI_API_KEY=YOUR_API_KEY_HERE
+GEMINI_API_KEY=your_key_here
 ```
 
-Start the local server (serves the notes + `/api/chat`):
+Start the local server (serves the notes + Cloudflare Pages Function `/api/chat`):
 
 ```bash
 npm run dev
+# Or run with Cloudflare Wrangler:
+npx wrangler pages dev .
 ```
 
-Then open `http://127.0.0.1:3000`.
+Then open `http://127.0.0.1:3000` (or the Wrangler URL).
 
 ## Deployment
 
-- **GitHub Pages:** Serves the static notes automatically via `.github/workflows/pages.yml`.
-- **Vercel (for the AI Tutor):** Import this repository into Vercel and add `GEMINI_API_KEY` in **Project Settings → Environment Variables**.
+- **Cloudflare Pages (Full Site + AI Tutor):** Connect this repository to Cloudflare Pages (Framework preset: `None`, Build command: empty, Build output directory: `/`) and add `GEMINI_API_KEY` in **Settings → Environment Variables**. Cloudflare automatically deploys `functions/api/chat.js` at `/api/chat`.
+- **GitHub Pages (Static Notes Only):** Serves the static notes automatically via `.github/workflows/pages.yml`.
 
 ## Security
 

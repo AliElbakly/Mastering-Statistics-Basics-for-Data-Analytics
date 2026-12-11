@@ -3,12 +3,16 @@ HASHNODE_BLOG.md
 
 # Local environment secrets (NEVER commit API keys)
 .env
+.env.*
 .env.local
 .env*.local
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
 
-# Node dependencies & Vercel local state
+# Node dependencies & Cloudflare Wrangler local state
 node_modules/
-.vercel/
+.wrangler/
 
 # OS generated files
 .DS_Store
