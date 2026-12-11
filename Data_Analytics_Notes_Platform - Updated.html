@@ -3596,7 +3596,7 @@
           return {
             placeholder: 'اسأل عن الإحصاء أو Excel أو SQL (حد أقصى 300 حرف)...',
             assistantName: 'المساعد الإحصائي',
-            assistantTagline: 'خطوات قصيرة • تشبيه عملي • مثال Excel • سؤال فهم',
+            assistantTagline: 'مثال من الواقع • تطبيق Excel • نقاش تفاعلي',
             userName: 'أنت',
             starters: [
               { label: 'التباين والانحراف المعياري', prompt: 'اشرح الفرق بين التباين والانحراف المعياري مع دالة Excel' },
@@ -3613,7 +3613,7 @@
         return {
           placeholder: 'Ask about Statistics, Excel, SQL, or Cleaning (max 300 chars)...',
           assistantName: 'AI Analytics Tutor',
-          assistantTagline: 'Micro-steps • Everyday analogy • Excel example • Check question',
+          assistantTagline: 'Everyday analogy • Excel example • Interactive practice',
           userName: 'You',
           starters: [
             { label: 'Variance vs. Std Dev', prompt: 'Explain Variance vs. Standard Deviation with an Excel formula' },
@@ -3978,9 +3978,9 @@
             const rawHistory = (extras && Array.isArray(extras.conversationHistory))
               ? extras.conversationHistory
               : [];
-            const history = rawHistory.slice(-4).map(item => ({
+            const history = rawHistory.slice(-6).map(item => ({
               role: item.role === 'assistant' ? 'assistant' : 'user',
-              text: String(item.message || '').slice(0, 600)
+              text: String(item.message || '').slice(-1800)
             }));
 
             const controller = typeof AbortController === 'function' ? new AbortController() : null;
@@ -4058,7 +4058,7 @@
           })
           .withConversationOptions({
             layout: 'bubbles',
-            historyPayloadSize: 4,
+            historyPayloadSize: 6,
             autoScroll: true,
             showWelcomeMessage: true,
             conversationStarters: loc.starters
@@ -4110,7 +4110,7 @@
           },
           conversationOptions: {
             layout: 'bubbles',
-            historyPayloadSize: 4,
+            historyPayloadSize: 6,
             autoScroll: true,
             showWelcomeMessage: true,
             conversationStarters: loc.starters
