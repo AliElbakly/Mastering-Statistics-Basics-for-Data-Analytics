@@ -1,60 +1,27 @@
 # Data Analytic Notes
 
-A personal, bilingual (**Arabic / English**) self-learning notebook where I document what I study so I can organize my notes, practice, and review them easily later.
+Live site: https://my-analytic-notes.pages.dev/Data_Analytics_Notes_Platform%20-%20Updated
 
-As I learn new topics across **Statistics**, **Microsoft Excel**, **SQL**, and **Data Cleaning**, I add them here in a clean, interactive format built for quick revision.
+This is my personal notebook for data analytics. Whenever I study a new topic in Statistics, Excel, SQL, or Data Cleaning, I write down what I understood here so I can come back and review it later.
 
-**Live Site (GitHub Pages):** https://alielbakly.github.io/My-Analytic-Notes/
+> **Note:** Everything here comes from my own self-study. I'm still learning, so some notes might be incomplete or have mistakes. Please don't treat this as an official reference and double-check anything important.
 
----
+## A quick look around
 
-## Preview
+The main page splits my notes into separate tracks. You can switch between Arabic and English, and toggle between dark mode and a lighter paper-style theme depending on what feels easier on the eyes.
 
-![Data Analytic Notes Preview](assets/screenshots/01-directory-arabic-dark.png)
+![Arabic dark mode](assets/screenshots/01-directory-arabic-dark.png)
 
----
+![Light paper mode](assets/screenshots/02-day-paper-mode.png)
 
-## What's Inside
+![English view](assets/screenshots/03-directory-english-ltr.png)
 
-- **Personal Study Tracks:** Organized space for my notes in Statistics, Excel, SQL, and Data Cleaning.
-- **Bilingual Support:** Instant switching between **Arabic (RTL)** and **English (LTR)**.
-- **Reading Modes:** **Dark Studio** and **Warm Day Paper** themes for comfortable long review sessions.
-- **Interactive Review:** Hands-on labs and short self-check quizzes to reinforce what I study.
-- **AI Study Tutor:** A built-in assistant powered by Gemini (`/api/chat`) to help review concepts while studying.
+Inside the lessons, I added small interactive tools and short quizzes so I can practice instead of just reading walls of text.
 
----
+![Interactive lab](assets/screenshots/04-m1-dispersion-lab.png)
 
-## Run Locally
+![Practice quiz](assets/screenshots/06-m2-interactive-exam-graded.png)
 
-```bash
-npm install
-```
+There's also a small chat box in the corner for asking quick questions or testing my understanding while reviewing.
 
-To enable the AI Study Tutor locally, copy `.dev.vars.example` to `.dev.vars` (ignored by `.gitignore` and never committed) and add your key:
-
-```env
-GEMINI_API_KEY=your_key_here
-```
-
-Start the local server (serves the notes + Cloudflare Pages Function `/api/chat`):
-
-```bash
-npm run dev
-# Or run with Cloudflare Wrangler:
-npx wrangler pages dev .
-```
-
-Then open `http://127.0.0.1:3000` (or the Wrangler URL).
-
-## Deployment
-
-- **Cloudflare Pages (Full Site + AI Tutor):** Connect this repository to Cloudflare Pages (Framework preset: `None`, Build command: empty, Build output directory: `/`) and add `GEMINI_API_KEY` in **Settings → Environment Variables**. Cloudflare automatically deploys `functions/api/chat.js` at `/api/chat`.
-- **GitHub Pages (Static Notes Only):** Serves the static notes automatically via `.github/workflows/pages.yml`.
-
-## Security
-
-Automated checks run via GitHub Actions (`.github/workflows/security.yml`) using **npm audit**, **Gitleaks**, and **Semgrep**. You can also run local checks anytime:
-
-```bash
-npm run security:check
-```
+![Study chat](assets/screenshots/08-ai-tutor-chat-widget.png)
