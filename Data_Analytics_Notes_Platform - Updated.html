@@ -1,0 +1,2623 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Analytics Notes | المنصة الكاملة لتحليل البيانات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: 'var(--bg-canvas)',
+            surface: 'var(--bg-surface)',
+            'surface-hover': 'var(--bg-surface-hover)',
+            paper: 'var(--paper-bg)',
+            ink: 'var(--paper-ink)',
+            'brand-primary': 'var(--brand-primary)',
+            'brand-teal': 'var(--brand-teal)',
+            'brand-blue': 'var(--brand-blue)',
+            'brand-amber': 'var(--brand-amber)',
+            'brand-violet': 'var(--brand-violet)',
+            'brand-danger': 'var(--brand-danger)',
+            'brand-success': 'var(--brand-success)'
+          },
+          fontFamily: {
+            arabic: ['Cairo', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'Cairo', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'monospace']
+          },
+          boxShadow: {
+            notebook: 'var(--shadow-notebook)',
+            card: 'var(--shadow-card)',
+            'card-hover': 'var(--shadow-card-hover)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* =====================================================================
+       UI/UX PRO MAX DESIGN TOKENS — DARK STUDIO (DEFAULT) & WARM DAY PAPER
+       Grounded in LMS Teal + Analytics Blue + Inclusive Design (Full RTL)
+       WCAG AA 4.5:1+ verified contrast across both themes
+    ===================================================================== */
+    :root {
+      color-scheme: dark;
+      --bg-canvas: #0B131B;
+      --bg-nav: rgba(11, 19, 27, 0.90);
+      --bg-surface: #13202C;
+      --bg-surface-hover: #1A2B3B;
+      --bg-cover: #0D1722;
+      --bg-pill: rgba(255, 255, 255, 0.06);
+      --bg-track-bar: rgba(255, 255, 255, 0.04);
+
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(45, 212, 191, 0.45);
+
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+
+      --brand-primary: #0D9488;
+      --brand-teal: #2DD4BF;
+      --brand-teal-soft: rgba(45, 212, 191, 0.14);
+      --brand-cta-bg: #2DD4BF;
+      --brand-cta-fg: #0F172A;
+
+      --brand-blue: #2563EB;
+      --brand-amber: #D97706;
+      --brand-violet: #7C3AED;
+      --brand-danger: #DC2626;
+      --brand-success: #059669;
+
+      --paper-bg: #FAF7F0;
+      --paper-dot: #DCD3BE;
+      --paper-line: #E2DAC6;
+      --paper-ink: #0F172A;
+      --paper-muted: #475569;
+
+      --focus-ring: #2DD4BF;
+      --shadow-notebook: 0 24px 48px -14px rgba(2, 6, 23, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.04);
+      --shadow-card: 0 8px 24px -8px rgba(2, 6, 23, 0.45);
+      --shadow-card-hover: 0 18px 38px -10px rgba(2, 6, 23, 0.6);
+      --hero-glow: radial-gradient(720px circle at 12% 0%, rgba(45, 212, 191, 0.11), transparent 62%),
+                   radial-gradient(560px circle at 88% 100%, rgba(37, 99, 235, 0.10), transparent 60%);
+    }
+
+    body.day-paper-mode {
+      color-scheme: light;
+      --bg-canvas: #F3EEE2;
+      --bg-nav: rgba(243, 238, 226, 0.92);
+      --bg-surface: #FFFFFF;
+      --bg-surface-hover: #FFFDF8;
+      --bg-cover: #0F1B26;
+      --bg-pill: rgba(15, 23, 42, 0.05);
+      --bg-track-bar: rgba(15, 23, 42, 0.05);
+
+      --border-subtle: rgba(15, 23, 42, 0.12);
+      --border-strong: rgba(15, 118, 110, 0.42);
+
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #475569;
+
+      --brand-primary: #0F766E;
+      --brand-teal: #0F766E;
+      --brand-teal-soft: rgba(15, 118, 110, 0.10);
+      --brand-cta-bg: #0F766E;
+      --brand-cta-fg: #FFFFFF;
+
+      --focus-ring: #0F766E;
+      --shadow-notebook: 0 18px 36px -14px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.05);
+      --shadow-card: 0 4px 16px -4px rgba(15, 23, 42, 0.08);
+      --shadow-card-hover: 0 16px 32px -10px rgba(15, 23, 42, 0.16);
+      --hero-glow: radial-gradient(640px circle at 12% 0%, rgba(13, 148, 136, 0.08), transparent 62%),
+                   radial-gradient(520px circle at 88% 100%, rgba(217, 119, 6, 0.07), transparent 60%);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.72;
+      transition: background-color 220ms ease, color 220ms ease;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html[dir="ltr"] body {
+      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+    }
+
+    /* Keyboard focus-visible (WCAG 2.2 AA/AAA Focus Appearance) */
+    :focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* Prevent sticky navbar from obscuring anchored sections */
+    section[id], div[id] {
+      scroll-margin-top: 88px;
+    }
+
+    /* Skip Link */
+    .skip-link {
+      position: fixed;
+      top: -100px;
+      inset-inline-start: 16px;
+      z-index: 999;
+      background: var(--brand-cta-bg);
+      color: var(--brand-cta-fg);
+      padding: 0.65rem 1.15rem;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      text-decoration: none;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      transition: top 180ms ease;
+    }
+    .skip-link:focus { top: 14px; }
+
+    /* Bilingual & Monospace Isolation */
+    .en, .mono {
+      font-family: 'IBM Plex Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      display: inline-block;
+      unicode-bidi: isolate;
+    }
+
+    /* Directional SVG Icons (auto-mirror for Arabic RTL) */
+    .icon-dir { transition: transform 180ms ease; }
+    html[dir="rtl"] .icon-dir { transform: scaleX(-1); }
+
+    /* Theme Toggle Icon Visibility */
+    .icon-moon { display: none; }
+    .icon-sun { display: inline-block; }
+    body.day-paper-mode .icon-moon { display: inline-block; }
+    body.day-paper-mode .icon-sun { display: none; }
+
+    /* =========================================
+       MATHEMATICAL FRACTIONS & RADICALS
+    ========================================= */
+    .eq-block {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      background: #EFF6FF;
+      color: #1E3A8A;
+      border: 1px solid #BFDBFE;
+      font-family: 'IBM Plex Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 0.38rem 0.72rem;
+      border-radius: 9px;
+      direction: ltr;
+      margin: 0.25rem 0.25rem 0.25rem 0;
+      vertical-align: middle;
+      max-width: 100%;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.15;
+      font-size: 0.82rem;
+    }
+    .frac .num { border-bottom: 1.5px solid #1E3A8A; padding: 0 4px 2px; }
+    .frac .den { padding: 2px 4px 0; }
+    .sqrt { display: inline-flex; align-items: center; }
+    .sqrt-body { border-top: 1.5px solid #1E3A8A; padding: 1px 3px 0; }
+
+    /* =========================================
+       TOP STICKY NAVIGATION BAR
+    ========================================= */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-nav);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background-color 220ms ease, border-color 220ms ease;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2DD4BF, #0D9488);
+      color: #0F172A;
+      box-shadow: 0 4px 14px rgba(13, 148, 136, 0.32);
+    }
+
+    .track-nav {
+      background: var(--bg-track-bar);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .track-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 38px;
+      padding: 0.42rem 0.9rem;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 150ms ease;
+    }
+
+    .track-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-pill);
+    }
+
+    .track-btn.active {
+      background: var(--brand-cta-bg);
+      color: var(--brand-cta-fg);
+      font-weight: 800;
+      box-shadow: 0 3px 12px rgba(13, 148, 136, 0.28);
+    }
+
+    .pill-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      min-height: 38px;
+      background: var(--bg-pill);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease, transform 150ms ease;
+    }
+
+    .pill-ctrl:hover {
+      border-color: var(--brand-teal);
+      transform: translateY(-1px);
+    }
+
+    .lang-ctrl {
+      background: var(--brand-teal-soft);
+      border-color: var(--border-strong);
+      color: var(--brand-teal);
+    }
+
+    .btn-teal {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 44px;
+      background: var(--brand-cta-bg);
+      color: var(--brand-cta-fg);
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 0.55rem 1.25rem;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      font-family: inherit;
+      box-shadow: 0 4px 14px rgba(13, 148, 136, 0.24);
+      transition: filter 180ms ease, transform 160ms ease, box-shadow 180ms ease;
+    }
+
+    .btn-teal:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(13, 148, 136, 0.32);
+    }
+
+    .btn-teal:active { transform: translateY(0); }
+
+    /* =========================================
+       LANDING DIRECTORY HERO & MODULE CARDS
+    ========================================= */
+    .track-header-box {
+      position: relative;
+      overflow: hidden;
+      background-color: var(--bg-surface);
+      background-image: var(--hero-glow);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .track-kicker, .module-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.28rem 0.85rem;
+      border-radius: 999px;
+      background: var(--brand-teal-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--brand-teal);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .module-door-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 200ms ease,
+                  box-shadow 220ms ease,
+                  background-color 200ms ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: start;
+      width: 100%;
+      padding: 0;
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button.module-door-card { cursor: pointer; }
+
+    button.module-door-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--brand-teal);
+      background: var(--bg-surface-hover);
+      box-shadow: var(--shadow-card-hover);
+    }
+
+    button.module-door-card:hover .card-cta-arrow {
+      transform: translateX(4px);
+    }
+    html[dir="rtl"] button.module-door-card:hover .card-cta-arrow {
+      transform: scaleX(-1) translateX(4px);
+    }
+
+    .module-door-card.coming-soon {
+      opacity: 0.80;
+      cursor: default;
+    }
+
+    .card-cover-svg {
+      position: relative;
+      width: 100%;
+      height: 168px;
+      background-color: var(--bg-cover);
+      background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+      background-size: 16px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+    }
+
+    .card-status-pill {
+      position: absolute;
+      top: 12px;
+      inset-inline-end: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      backdrop-filter: blur(8px);
+    }
+
+    .card-status-ready {
+      background: rgba(13, 148, 136, 0.22);
+      border: 1px solid rgba(45, 212, 191, 0.45);
+      color: #5EEAD4;
+    }
+
+    .card-status-soon {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #CBD5E1;
+    }
+
+    .card-door-body {
+      padding: 1.35rem 1.45rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-mod-code {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--brand-teal);
+      letter-spacing: 0.04em;
+    }
+
+    .card-door-body h3 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin: 0.35rem 0 0.5rem;
+      line-height: 1.35;
+      text-wrap: balance;
+    }
+
+    .card-door-body p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    .card-door-footer {
+      margin-top: 1.15rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    /* =========================================
+       WORKSPACE VIEWS & BACK BAR
+    ========================================= */
+    .workspace-view { display: none; }
+    .workspace-view.active {
+      display: block;
+      animation: fadeSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .back-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 40px;
+      background: var(--brand-teal-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--brand-teal);
+      padding: 0.45rem 1rem;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: background-color 180ms ease, color 180ms ease, transform 150ms ease;
+    }
+
+    .back-btn:hover {
+      background: var(--brand-cta-bg);
+      color: var(--brand-cta-fg);
+      transform: translateY(-1px);
+    }
+
+    .t-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease, transform 150ms ease;
+    }
+
+    .t-chip:hover {
+      border-color: var(--brand-teal);
+      color: var(--brand-teal);
+      background: var(--brand-teal-soft);
+      transform: translateY(-1px);
+    }
+
+    /* =========================================
+       SIGNATURE SPIRAL NOTEBOOK CARDS (LOGICAL RTL/LTR SYMMETRY!)
+    ========================================= */
+    .notebook-card {
+      background-color: var(--paper-bg);
+      color: var(--paper-ink);
+      border-radius: 20px;
+      padding-block: 1.6rem;
+      padding-inline-start: 2.65rem;
+      padding-inline-end: 1.7rem;
+      box-shadow: var(--shadow-notebook);
+      position: relative;
+      border: 1px solid #D8CEB8;
+      background-image: radial-gradient(var(--paper-dot) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .spiral-rings {
+      position: absolute;
+      inset-inline-start: 12px;
+      top: 22px;
+      bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .ring {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--bg-canvas);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
+      position: relative;
+    }
+
+    .ring::after {
+      content: '';
+      position: absolute;
+      inset-inline-start: -10px;
+      top: 5px;
+      width: 16px;
+      height: 4px;
+      background: linear-gradient(90deg, #94A3B8, #CBD5E1, #64748B);
+      border-radius: 4px;
+    }
+
+    .nb-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--paper-line);
+      padding-bottom: 0.7rem;
+      margin-bottom: 1.15rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .nb-topic-tag {
+      font-weight: 900;
+      font-size: 1.04rem;
+      color: #0F172A;
+    }
+
+    .ch-num {
+      display: inline-flex;
+      align-items: center;
+      background: var(--brand-teal-soft);
+      color: var(--brand-teal);
+      border: 1px solid var(--border-strong);
+      padding: 0.18rem 0.68rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: 'IBM Plex Mono', monospace;
+      white-space: nowrap;
+    }
+
+    .white-sheet {
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 1.15rem 1.2rem;
+      min-width: 0;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .kid-story {
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      border-inline-start: 4px solid #D97706;
+      border-radius: 10px;
+      padding: 0.7rem 0.9rem;
+      margin-top: 0.6rem;
+      font-size: 0.88rem;
+      color: #78350F;
+      line-height: 1.65;
+    }
+
+    .practical-idea {
+      background: #F0FDF4;
+      border: 1px solid #BBF7D0;
+      border-inline-start: 4px solid #15803D;
+      border-radius: 10px;
+      padding: 0.65rem 0.9rem;
+      margin-top: 0.6rem;
+      font-size: 0.87rem;
+      color: #14532D;
+      line-height: 1.65;
+    }
+
+    .excel-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: #064E3B;
+      color: #D1FAE5;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.77rem;
+      font-weight: 600;
+      padding: 0.28rem 0.65rem;
+      border-radius: 7px;
+      direction: ltr;
+      margin-top: 0.45rem;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    .nb-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-height: 40px;
+      padding: 0.45rem 0.95rem;
+      border-radius: 10px;
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #0F172A;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 150ms ease;
+    }
+
+    .nb-btn.active, .nb-btn:hover {
+      background: #0F172A;
+      color: #F8FAFC;
+      border-color: #0F172A;
+    }
+
+    /* =========================================
+       INTERACTIVE DATA & DISTRIBUTION TREES
+    ========================================= */
+    .t-root-node {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 44px;
+      background: #0F172A;
+      color: #F8FAFC;
+      border: 2px solid #334155;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.98rem;
+      padding: 0.6rem 1.5rem;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+      transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease;
+    }
+    .t-root-node:hover { border-color: #0D9488; transform: translateY(-1px); }
+
+    .t-stem { width: 3px; height: 22px; background: #94A3B8; margin: 0 auto; }
+    .t-crossbar { max-width: 620px; height: 3px; background: #94A3B8; margin: 0 auto; border-radius: 99px; }
+
+    .t-parent-btn {
+      width: 100%;
+      max-width: 380px;
+      min-height: 46px;
+      padding: 0.72rem 1.05rem;
+      border-radius: 12px;
+      border: 2px solid;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.94rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+    .t-parent-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(15, 23, 42, 0.10); }
+
+    .t-parent-qual { background: #EDE9FE; border-color: #7C3AED; color: #4C1D95; }
+    .t-parent-quant { background: #CCFBF1; border-color: #0F766E; color: #115E59; }
+
+    .t-leaf, .t-dist-card {
+      width: 100%;
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: 13px;
+      padding: 0.85rem 0.7rem;
+      cursor: pointer;
+      font-family: inherit;
+      color: #0F172A;
+      transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+      text-align: center;
+    }
+
+    .t-leaf:hover, .t-leaf.active, .t-dist-card:hover, .t-dist-card.active {
+      border-color: #0F766E;
+      background: #F0FDFA;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(13, 148, 136, 0.14);
+    }
+
+    /* =========================================
+       DATA TABLES
+    ========================================= */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 12px;
+      margin-top: 0.7rem;
+      background: #FFFFFF;
+    }
+
+    table.calc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      background: #FFFFFF;
+      table-layout: auto;
+    }
+
+    table.calc-table th {
+      background: #0F172A;
+      color: #F8FAFC;
+      padding: 0.7rem 0.85rem;
+      font-weight: 800;
+      text-align: center;
+      white-space: nowrap;
+      border-inline-end: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    table.calc-table td {
+      border-bottom: 1px solid #E2E8F0;
+      border-inline-end: 1px solid #E2E8F0;
+      padding: 0.65rem 0.85rem;
+      text-align: center;
+      color: #1E293B;
+      font-weight: 600;
+      vertical-align: middle;
+    }
+
+    table.calc-table tbody tr:nth-child(even) { background-color: #F8FAFC; }
+    table.calc-table tbody tr:hover td { background-color: #F0FDFA; }
+
+    table.calc-table td.num-cell {
+      font-family: 'IBM Plex Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      text-align: center;
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    table.calc-table td.row-label {
+      text-align: start;
+      font-weight: 800;
+      color: #0F172A;
+      white-space: nowrap;
+    }
+
+    table.calc-table tr.total-row td {
+      background: #EFF6FF;
+      font-weight: 900;
+      border-top: 2px solid #93C5FD;
+      border-bottom: none;
+      color: #1E3A8A;
+    }
+
+    table.case-table th, table.case-table td {
+      white-space: normal;
+      text-align: start;
+      line-height: 1.6;
+    }
+
+    /* =========================================
+       SIMULATORS & INTERACTIVE EXAMS
+    ========================================= */
+    .sim-box {
+      background: #F8FAFC;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 13px;
+      padding: 1.05rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 8px;
+      accent-color: #0F766E;
+      cursor: pointer;
+      margin: 0.55rem 0 0.75rem;
+    }
+
+    .exam-q-block {
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 1.15rem 1.2rem;
+      margin-bottom: 0.9rem;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+
+    .exam-opts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+      margin-top: 0.75rem;
+    }
+
+    .ex-opt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      min-height: 44px;
+      text-align: start;
+      padding: 0.68rem 0.95rem;
+      border-radius: 10px;
+      border: 1.5px solid #CBD5E1;
+      background: #F8FAFC;
+      color: #0F172A;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.89rem;
+      cursor: pointer;
+      transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease, transform 140ms ease;
+    }
+
+    .ex-opt:hover:not(:disabled) {
+      border-color: #0F766E;
+      background: #F0FDFA;
+      transform: translateY(-1px);
+    }
+    .ex-opt.selected {
+      border-color: #1D4ED8;
+      background: #EFF6FF;
+      color: #1E3A8A;
+      box-shadow: 0 0 0 1px #1D4ED8;
+    }
+    .ex-opt.correct {
+      border-color: #059669;
+      background: #D1FAE5;
+      color: #064E3B;
+    }
+    .ex-opt.wrong {
+      border-color: #DC2626;
+      background: #FFE4E6;
+      color: #881337;
+    }
+    .ex-opt:disabled { cursor: default; }
+
+    /* =========================================
+       RESPONSIVE BREAKPOINTS (375px - 1440px)
+    ========================================= */
+    @media (max-width: 1024px) {
+      .t-crossbar { display: none; }
+    }
+
+    @media (max-width: 768px) {
+      .exam-opts-grid { grid-template-columns: 1fr; }
+      .notebook-card {
+        padding-block: 1.3rem;
+        padding-inline-start: 2.15rem;
+        padding-inline-end: 1.15rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .notebook-card {
+        padding-block: 1.15rem;
+        padding-inline-start: 1.85rem;
+        padding-inline-end: 0.95rem;
+        border-radius: 16px;
+      }
+      .spiral-rings { inset-inline-start: 7px; }
+      .ring { width: 11px; height: 11px; }
+      .ring::after { width: 13px; inset-inline-start: -8px; top: 3.5px; }
+    }
+
+    /* =========================================
+       PREFERS-REDUCED-MOTION (WCAG 2.2)
+    ========================================= */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-dvh flex flex-col">
+
+  <!-- Skip to Main Content (Keyboard Accessibility) -->
+  <a href="#main-content" class="skip-link" data-i18n="skipMain">تخطي إلى المحتوى الرئيسي</a>
+
+  <!-- TOP STICKY NAVIGATION BAR -->
+  <header class="navbar">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-5 py-3 flex items-center justify-between gap-3 flex-wrap">
+      <!-- Brand Button -->
+      <button type="button" onclick="openTrackDirectory('statistics')" class="flex items-center gap-2.5 bg-transparent border-0 p-1 rounded-xl cursor-pointer text-start group">
+        <span class="brand-logo grid place-items-center font-mono font-extrabold text-sm tracking-tight shrink-0" aria-hidden="true">DA</span>
+        <span class="font-sans font-extrabold text-[1.08rem] tracking-tight text-[var(--text-primary)] group-hover:text-[var(--brand-teal)] transition-colors">Data Analytics Notes</span>
+      </button>
+
+      <!-- 4 Track Tabs -->
+      <nav class="track-nav flex items-center gap-1 p-1 rounded-xl flex-wrap" aria-label="Learning Tracks">
+        <button type="button" class="track-btn active" id="nav-statistics" aria-pressed="true" onclick="openTrackDirectory('statistics')">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7" rx="1"/><rect x="12" y="6" width="3" height="11" rx="1"/><rect x="17" y="13" width="3" height="4" rx="1"/>
+          </svg>
+          <span data-i18n="navStat">Statistics</span>
+        </button>
+        <button type="button" class="track-btn" id="nav-excel" aria-pressed="false" onclick="openTrackDirectory('excel')">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/>
+          </svg>
+          <span data-i18n="navExcel">Excel</span>
+        </button>
+        <button type="button" class="track-btn" id="nav-sql" aria-pressed="false" onclick="openTrackDirectory('sql')">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/>
+          </svg>
+          <span data-i18n="navSql">SQL</span>
+        </button>
+        <button type="button" class="track-btn" id="nav-cleaning" aria-pressed="false" onclick="openTrackDirectory('cleaning')">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+          </svg>
+          <span data-i18n="navClean">Data Cleaning</span>
+        </button>
+      </nav>
+
+      <!-- Utility Controls: Language & Eye-Care Theme -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button type="button" class="pill-ctrl lang-ctrl" onclick="toggleLanguage()" aria-label="Switch Language">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+          <span id="langLabel">English</span>
+        </button>
+        <button type="button" class="pill-ctrl" id="eyeCareBtn" aria-pressed="false" onclick="toggleEyeCare()" aria-label="Toggle Eye-Care Theme">
+          <svg class="w-4 h-4 shrink-0 icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+          <svg class="w-4 h-4 shrink-0 icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+          <span id="eyeLabel">Eye-Care Mode</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-5 pt-7 pb-16">
+
+    <!-- =========================================================
+         VIEW A: TRACK DIRECTORY (MODULE CARDS WITH COVERS)
+    ========================================================= -->
+    <div id="directory-view" class="workspace-view active">
+      <section class="track-header-box p-6 sm:p-8 mb-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <div class="min-w-0">
+          <span class="track-kicker mb-3" id="dirTrackBadge">TRACK 01 • STATISTICS</span>
+          <h1 id="dirTrackTitle" class="text-2xl sm:text-3xl lg:text-[2.15rem] font-black leading-tight tracking-tight text-[var(--text-primary)]">مسار الإحصاء وتحليل البيانات (Statistics)</h1>
+          <p id="dirTrackDesc" class="text-[0.96rem] text-[var(--text-muted)] max-w-[680px] mt-2 leading-relaxed">اختر الوحدة التعليمية واضغط على البطاقة لفتح الشرح الكامل، القوانين، المحاكاة التفاعلية، ودراسة الحالة.</p>
+        </div>
+        <div id="dirTrackStats" class="flex items-center gap-3 shrink-0 flex-wrap"></div>
+      </section>
+
+      <!-- Cards container dynamically populated per track -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="moduleCardsContainer"></div>
+    </div>
+
+    <!-- =========================================================
+         VIEW B: MODULE 01 FULL WORKSPACE
+    ========================================================= -->
+    <div id="workspace-m1" class="workspace-view">
+      <div class="back-bar px-4 py-3 mb-6 flex items-center justify-between flex-wrap gap-3">
+        <button type="button" class="back-btn" onclick="openTrackDirectory('statistics')">
+          <svg class="w-4 h-4 shrink-0 icon-dir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>
+          </svg>
+          <span data-i18n="backToMods">العودة إلى بطاقات الوحدات (Modules)</span>
+        </button>
+        <span class="mono text-xs font-bold tracking-wider text-[var(--brand-teal)]">STATISTICS • MODULE 01</span>
+      </div>
+
+      <!-- HERO SECTION (Module 01) -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center pt-1 pb-8">
+        <div class="lg:col-span-6 min-w-0">
+          <div class="module-kicker mb-3.5">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+            </svg>
+            <span>MODULE 01 • FOUNDATIONS OF STATISTICS</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-[2.35rem] font-black leading-tight text-[var(--text-primary)] mb-3.5" data-i18n="m1HeroTitle">الوحدة الأولى: أساسيات الإحصاء الوصفي وتحليل البيانات</h1>
+          <p class="text-[0.98rem] text-[var(--text-muted)] leading-relaxed mb-5 max-w-[590px]" data-i18n="m1HeroSub">
+            المدخل التأسيسي لسلسلة تحليل البيانات: المجتمع والعينة، شجرة البيانات ومستويات القياس، الجداول التكرارية والرسومات البيانية (Bar, Pie, Pareto, Histogram, Crosstab, Scatter)، مقاييس النزعة والتشتت (CV)، التغاير والارتباط، مع حالة تطبيقية لشركة اتصالات وتجارة إلكترونية.
+          </p>
+          <div class="flex gap-2 flex-wrap">
+            <a href="#m1-pop-tree" class="t-chip">Population vs Sample</a>
+            <a href="#m1-charts" class="t-chip">Pareto &amp; Histogram</a>
+            <a href="#m1-charts" class="t-chip">Crosstab &amp; Scatter</a>
+            <a href="#m1-dispersion" class="t-chip">Variance, σ &amp; CV</a>
+            <a href="#m1-cov-corr" class="t-chip">Covariance &amp; Correlation</a>
+            <a href="#m1-case" class="t-chip">Real Business Case</a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 min-w-0">
+          <div class="notebook-card">
+            <div class="spiral-rings" aria-hidden="true">
+              <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+              <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+              <div class="ring"></div>
+            </div>
+            <div class="nb-header">
+              <span class="nb-topic-tag flex items-center gap-2">
+                <svg class="w-4 h-4 text-[#0F766E] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+                <span data-i18n="m1CheatTitle">Module 01 — ورقة القوانين الإحصائية</span>
+              </span>
+              <span class="mono text-xs font-bold text-[#0F766E] bg-[#CCFBF1] px-2.5 py-1 rounded-md">MATH + EXCEL</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[0.83rem]">
+              <div class="white-sheet !p-3.5">
+                <strong class="text-[#0F172A] block mb-1" data-i18n="m1Cheat1">المتوسط الحسابي والوسيط</strong>
+                <div class="eq-block"><span>x̄ =</span><span class="frac"><span class="num">∑xᵢ</span><span class="den">n</span></span></div>
+                <div class="eq-block"><span>Rank =</span><span class="frac"><span class="num">n + 1</span><span class="den">2</span></span></div>
+                <div><span class="excel-pill">=AVERAGE() | =MEDIAN()</span></div>
+              </div>
+              <div class="white-sheet !p-3.5">
+                <strong class="text-[#0F172A] block mb-1" data-i18n="m1Cheat2">عرض الفئة والتكرار النسبي</strong>
+                <div class="eq-block"><span>W =</span><span class="frac"><span class="num">L − S</span><span class="den">k</span></span></div>
+                <div class="eq-block"><span>Rel =</span><span class="frac"><span class="num">f</span><span class="den">∑f</span></span></div>
+                <div><span class="excel-pill">=FREQUENCY(data, bins)</span></div>
+              </div>
+              <div class="white-sheet !p-3.5">
+                <strong class="text-[#0F172A] block mb-1" data-i18n="m1Cheat3">التباين والانحراف ومعامل الاختلاف</strong>
+                <div class="eq-block"><span>s² =</span><span class="frac"><span class="num">∑(xᵢ − x̄)²</span><span class="den">n − 1</span></span></div>
+                <div class="eq-block"><span>s =</span><span class="sqrt"><span>√</span><span class="sqrt-body">s²</span></span><span>| CV =</span><span class="frac"><span class="num">s</span><span class="den">x̄</span></span></div>
+                <div><span class="excel-pill">=STDEV.S() / =AVERAGE()</span></div>
+              </div>
+              <div class="white-sheet !p-3.5">
+                <strong class="text-[#0F172A] block mb-1" data-i18n="m1Cheat4">التغاير ومعامل الارتباط</strong>
+                <div class="eq-block"><span>s<sub>xy</sub> =</span><span class="frac"><span class="num">∑(xᵢ − x̄)(yᵢ − ȳ)</span><span class="den">n − 1</span></span></div>
+                <div class="eq-block"><span>r =</span><span class="frac"><span class="num">s<sub>xy</sub></span><span class="den">s<sub>x</sub> · s<sub>y</sub></span></span></div>
+                <div><span class="excel-pill">=COVARIANCE.S() | =CORREL()</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- M01 LESSON 01: POPULATION, SAMPLE & DATA TREE -->
+      <section id="m1-pop-tree" class="mt-10">
+        <div class="mb-4 flex items-center justify-between flex-wrap gap-2">
+          <h2 class="text-xl sm:text-[1.42rem] font-black text-[var(--text-primary)] flex items-center gap-2.5 flex-wrap">
+            <span class="ch-num">M01 • 01</span>
+            <span data-i18n="m1Ch1Title">المجتمع والعينة وشجرة البيانات ومستويات القياس</span>
+          </h2>
+        </div>
+        <div class="notebook-card">
+          <div class="spiral-rings" aria-hidden="true"><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            <div class="white-sheet" style="border-inline-start: 5px solid #2563EB;">
+              <div class="flex justify-between items-center flex-wrap gap-2">
+                <h3 class="text-[#1D4ED8] text-[1.06rem] font-extrabold" data-i18n="m1PopTitle">1. المجتمع الإحصائي (Population • P / N)</h3>
+                <span class="eq-block !m-0">Size = N | Mean = μ | Std = σ</span>
+              </div>
+              <p class="text-[0.9rem] text-[#334155] mt-2" data-i18n="m1PopDesc">يشمل <strong>جميع</strong> العناصر أو الأفراد محل الدراسة دون استثناء، وتُسمى مقاييسه معلمات (Parameters).</p>
+              <div class="practical-idea" data-i18n="m1PopIdea"><strong>تطبيق عملي:</strong> قاعدة بيانات جميع عملاء شركة اتصالات (5 مليون مشترك) لحساب إجمالي الإيرادات الشهرية بدقة مطلقة من نظام الفوترة.</div>
+            </div>
+            <div class="white-sheet" style="border-inline-start: 5px solid #0F766E;">
+              <div class="flex justify-between items-center flex-wrap gap-2">
+                <h3 class="text-[#0F766E] text-[1.06rem] font-extrabold" data-i18n="m1SampTitle">2. العينة الإحصائية (Sample • S / n)</h3>
+                <span class="eq-block !m-0">Size = n | Mean = x̄ | Std = s</span>
+              </div>
+              <p class="text-[0.9rem] text-[#334155] mt-2" data-i18n="m1SampDesc">جزء ممثّل يتم سحبه من المجتمع لتوفير الوقت والتكلفة، وتُسمى مقاييسه إحصاءات (Statistics).</p>
+              <div class="practical-idea" data-i18n="m1SampIdea"><strong>تطبيق عملي:</strong> اختيار 1,000 مكالمة عشوائية من أصل 200,000 مكالمة أسبوعية في مركز خدمة العملاء لتقييم جودة الخدمة.</div>
+            </div>
+          </div>
+
+          <div class="text-center pt-2">
+            <button type="button" class="t-root-node" onclick="selectTreeNode('root')">
+              <svg class="w-4 h-4 shrink-0 text-[#2DD4BF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5"/><path d="M5 17v-3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"/>
+              </svg>
+              <span data-i18n="m1TreeRoot">Types of Data &amp; Measurement Levels</span>
+            </button>
+            <div class="t-stem" aria-hidden="true"></div>
+            <div class="t-crossbar" aria-hidden="true"></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-[960px] mx-auto">
+              <div class="flex flex-col items-center">
+                <div class="t-stem" aria-hidden="true"></div>
+                <button type="button" class="t-parent-btn t-parent-qual" onclick="selectTreeNode('qual')">
+                  <span data-i18n="m1TreeQual">بيانات فئوية / وصفية</span>
+                  <span class="en text-[0.78rem]">Categorical / Qualitative</span>
+                </button>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full mt-3">
+                  <button type="button" class="t-leaf active" id="leaf-nominal" onclick="selectTreeNode('nominal')">
+                    <div class="font-extrabold text-[0.92rem]" data-i18n="m1TreeNom">اسمية (بدون ترتيب)</div>
+                    <div class="en text-[0.76rem] text-[#6D28D9] font-bold mt-0.5">Nominal</div>
+                  </button>
+                  <button type="button" class="t-leaf" id="leaf-ordinal" onclick="selectTreeNode('ordinal')">
+                    <div class="font-extrabold text-[0.92rem]" data-i18n="m1TreeOrd">ترتيبية (برتب منطقية)</div>
+                    <div class="en text-[0.76rem] text-[#6D28D9] font-bold mt-0.5">Ordinal</div>
+                  </button>
+                </div>
+              </div>
+              <div class="flex flex-col items-center">
+                <div class="t-stem" aria-hidden="true"></div>
+                <button type="button" class="t-parent-btn t-parent-quant" onclick="selectTreeNode('quant')">
+                  <span data-i18n="m1TreeQuant">بيانات رقمية / كمية</span>
+                  <span class="en text-[0.78rem]">Numerical / Quantitative</span>
+                </button>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full mt-3">
+                  <button type="button" class="t-leaf" id="leaf-discrete" onclick="selectTreeNode('discrete')">
+                    <div class="font-extrabold text-[0.92rem]" data-i18n="m1TreeDisc">منفصلة (تُعدّ بالواحدة)</div>
+                    <div class="en text-[0.76rem] text-[#0F766E] font-bold mt-0.5">Discrete</div>
+                  </button>
+                  <button type="button" class="t-leaf" id="leaf-continuous" onclick="selectTreeNode('continuous')">
+                    <div class="font-extrabold text-[0.92rem]" data-i18n="m1TreeCont">متصلة (تُقاس بكسور)</div>
+                    <div class="en text-[0.76rem] text-[#0F766E] font-bold mt-0.5">Continuous</div>
+                  </button>
+                  <button type="button" class="t-leaf" id="leaf-interval" onclick="selectTreeNode('interval')">
+                    <div class="font-extrabold text-[0.92rem]" data-i18n="m1TreeInt">فترية (صفر اعتباري)</div>
+                    <div class="en text-[0.76rem] text-[#1D4ED8] font-bold mt-0.5">Interval</div>
+                  </button>
+                  <button type="button" class="t-leaf" id="leaf-ratio" onclick="selectTreeNode('ratio')">
+                    <div class="font-extrabold text-[0.92rem]" data-i18n="m1TreeRat">نسبية (صفر مطلق)</div>
+                    <div class="en text-[0.76rem] text-[#1D4ED8] font-bold mt-0.5">Ratio</div>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="mt-5 bg-[#FFFBEB] border-[1.5px] border-[#F59E0B] rounded-xl p-4 sm:p-5 text-start" style="border-inline-start: 5px solid #D97706;" aria-live="polite">
+              <h4 id="treeTitle" class="text-[1.06rem] text-[#0F172A] font-black"></h4>
+              <p id="treeDesc" class="text-[0.92rem] text-[#334155] mt-1"></p>
+              <div id="treePractical" class="practical-idea"></div>
+              <div id="treeExcel" class="excel-pill"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- M01 LESSON 02: CHARTS & FREQUENCY TABLES -->
+      <section id="m1-charts" class="mt-11">
+        <div class="mb-4 flex items-center justify-between flex-wrap gap-2">
+          <h2 class="text-xl sm:text-[1.42rem] font-black text-[var(--text-primary)] flex items-center gap-2.5 flex-wrap">
+            <span class="ch-num">M01 • 02</span>
+            <span data-i18n="m1Ch2Title">الجداول التكرارية والرسومات البيانية (Categorical &amp; Numerical Visuals)</span>
+          </h2>
+        </div>
+        <div class="notebook-card">
+          <div class="spiral-rings" aria-hidden="true"><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div></div>
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-5">
+            <div class="white-sheet text-center flex flex-col justify-between">
+              <div>
+                <h4 class="font-black text-[#0F172A] text-[0.98rem]" data-i18n="m1PieH">1. المخطط الدائري (Pie Chart)</h4>
+                <svg viewBox="0 0 180 110" class="w-[165px] h-[105px] mx-auto my-2" role="img" aria-label="Pie Chart illustration">
+                  <circle cx="90" cy="55" r="42" fill="#E2E8F0"/>
+                  <path d="M90,55 L90,13 A42,42 0 0,1 130,68 Z" fill="#2563EB"/>
+                  <path d="M90,55 L130,68 A42,42 0 0,1 55,78 Z" fill="#0D9488"/>
+                  <path d="M90,55 L55,78 A42,42 0 0,1 90,13 Z" fill="#D97706"/>
+                </svg>
+              </div>
+              <div class="practical-idea text-start" data-i18n="m1PieIdea"><strong>تطبيق عملي:</strong> توزيع الحصة السوقية لمبيعات الشركة حسب طريقة الدفع (كاش 50%، بطاقة 35%، محفظة 15%).</div>
+            </div>
+            <div class="white-sheet text-center flex flex-col justify-between">
+              <div>
+                <h4 class="font-black text-[#0F172A] text-[0.98rem]" data-i18n="m1BarH">2. الأعمدة البيانية (Bar Chart)</h4>
+                <svg viewBox="0 0 180 110" class="w-[165px] h-[105px] mx-auto my-2" role="img" aria-label="Bar Chart illustration">
+                  <line x1="20" y1="92" x2="165" y2="92" stroke="#64748B" stroke-width="2"/>
+                  <rect x="32" y="30" width="24" height="62" rx="3" fill="#2563EB"/>
+                  <rect x="78" y="48" width="24" height="44" rx="3" fill="#0D9488"/>
+                  <rect x="124" y="20" width="24" height="72" rx="3" fill="#7C3AED"/>
+                </svg>
+              </div>
+              <div class="practical-idea text-start" data-i18n="m1BarIdea"><strong>تطبيق عملي:</strong> مقارنة عدد تذاكر الدعم الفني المفتوحة في كل فرع (القاهرة، الإسكندرية، المنصورة).</div>
+            </div>
+            <div class="white-sheet text-center flex flex-col justify-between" style="border-top: 4px solid #DC2626;">
+              <div>
+                <h4 class="font-black text-[#B91C1C] text-[0.98rem]" data-i18n="m1ParetoH">3. مخطط باريتو (Pareto Diagram)</h4>
+                <svg viewBox="0 0 180 110" class="w-[165px] h-[105px] mx-auto my-2" role="img" aria-label="Pareto Diagram illustration">
+                  <line x1="20" y1="92" x2="165" y2="92" stroke="#64748B" stroke-width="2"/>
+                  <rect x="28" y="26" width="22" height="66" rx="2" fill="#0D9488"/>
+                  <rect x="58" y="48" width="22" height="44" rx="2" fill="#0D9488"/>
+                  <rect x="88" y="68" width="22" height="24" rx="2" fill="#94A3B8"/>
+                  <rect x="118" y="80" width="22" height="12" rx="2" fill="#94A3B8"/>
+                  <polyline points="39,26 69,16 99,11 129,9" fill="none" stroke="#DC2626" stroke-width="2.5"/>
+                </svg>
+              </div>
+              <div class="practical-idea text-start" data-i18n="m1ParetoIdea"><strong>تطبيق عملي:</strong> اكتشاف أن 80% من شكاوى العملاء سببها مشكلتان فقط (تأخر الشحن وبطء التطبيق).</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="white-sheet">
+              <h4 class="font-black text-[#0F172A] text-[1rem] mb-1.5" data-i18n="m1HistH">4. المدرج التكراري (Histogram &amp; Intervals)</h4>
+              <div class="eq-block"><span>W =</span><span class="frac"><span class="num">L − S</span><span class="den">k</span></span><span>| Rel Freq =</span><span class="frac"><span class="num">f</span><span class="den">∑f</span></span></div>
+              <div class="practical-idea" data-i18n="m1HistIdea"><strong>تطبيق عملي:</strong> تقسيم أعمار 10,000 مستخدم (18-68 سنة) إلى 5 فئات بعرض 10 سنوات لتحديد الفئة الأكثر شراءً.</div>
+              <div class="excel-pill">=FREQUENCY(Data_Array, Bins_Array)</div>
+            </div>
+            <div class="white-sheet">
+              <h4 class="font-black text-[#6D28D9] text-[1rem] mb-1.5" data-i18n="m1CrossH">5. الجدول المتقاطع ومخطط التشتت (Crosstable &amp; Scatter)</h4>
+              <div class="table-responsive">
+                <table class="calc-table">
+                  <thead><tr><th class="text-start">Plan / City</th><th>Cairo</th><th>Alex</th><th>Total</th></tr></thead>
+                  <tbody>
+                    <tr><td class="row-label">Basic</td><td class="num-cell">320</td><td class="num-cell">180</td><td class="num-cell">500</td></tr>
+                    <tr><td class="row-label">Pro</td><td class="num-cell">450</td><td class="num-cell">250</td><td class="num-cell">700</td></tr>
+                    <tr class="total-row"><td class="row-label">Total</td><td class="num-cell">770</td><td class="num-cell">430</td><td class="num-cell">1,200</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- M01 LESSON 03: CENTER, DISPERSION (CV), COVARIANCE & CORRELATION -->
+      <section id="m1-dispersion" class="mt-11">
+        <div class="mb-4 flex items-center justify-between flex-wrap gap-2">
+          <h2 class="text-xl sm:text-[1.42rem] font-black text-[var(--text-primary)] flex items-center gap-2.5 flex-wrap">
+            <span class="ch-num">M01 • 03</span>
+            <span data-i18n="m1Ch3Title">المركز، التباين، معامل الاختلاف (CV)، والتغاير والارتباط</span>
+          </h2>
+        </div>
+        <div class="notebook-card">
+          <div class="spiral-rings" aria-hidden="true"><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="white-sheet">
+              <div class="flex justify-between items-center flex-wrap gap-2 mb-1">
+                <h4 class="font-black text-[#0F172A] text-[0.98rem]" data-i18n="m1DispTableH">جدول حساب التباين والانحراف المعياري:</h4>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" class="nb-btn active" id="btnTightData" aria-pressed="true" onclick="renderDispersionLab('tight')">Low Spread</button>
+                  <button type="button" class="nb-btn" id="btnSpreadData" aria-pressed="false" onclick="renderDispersionLab('spread')">High Spread</button>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="calc-table" id="dispTable"></table>
+              </div>
+              <div class="mt-3 p-2.5 rounded-lg bg-[#F0FDFA] border border-[#99F6E4] font-extrabold text-[#0F766E] text-sm mono" aria-live="polite">
+                s² = <span id="varSampleOut">2.50</span> | s = <span id="stdSampleOut">1.58</span> | CV = <span id="cvOut">15.8%</span>
+              </div>
+            </div>
+
+            <div id="m1-cov-corr" class="white-sheet">
+              <h4 class="text-[#0F766E] font-black text-[1rem] mb-1.5" data-i18n="m1CovCorrH">التغاير (Covariance) ومعامل الارتباط (Correlation)</h4>
+              <div class="eq-block"><span>r =</span><span class="frac"><span class="num">s<sub>xy</sub></span><span class="den">s<sub>x</sub> · s<sub>y</sub></span></span><span>(−1 ≤ r ≤ +1)</span></div>
+              <div class="practical-idea" data-i18n="m1CovCorrIdea"><strong>تطبيق عملي:</strong> الارتباط يحل مشكلة أرقام التغاير الضخمة، بينما <span class="mono">r = +0.88</span> بين المظلات والقهوة سببه هطول الأمطار (الارتباط لا يثبت السببية).</div>
+              <div class="excel-pill">=COVARIANCE.S() | =CORREL()</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- M01 REAL BUSINESS CASE & EXAM -->
+      <section id="m1-case" class="mt-11">
+        <div class="mb-4 flex items-center justify-between flex-wrap gap-2">
+          <h2 class="text-xl sm:text-[1.42rem] font-black text-[var(--text-primary)] flex items-center gap-2.5 flex-wrap">
+            <span class="ch-num">M01 • CASE &amp; EXAM</span>
+            <span data-i18n="m1CaseExamTitle">دراسة حالة NileConnect واختبار الوحدة الأولى</span>
+          </h2>
+        </div>
+        <div class="notebook-card">
+          <div class="spiral-rings" aria-hidden="true"><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div></div>
+          <div class="table-responsive mb-6">
+            <table class="calc-table case-table">
+              <thead>
+                <tr>
+                  <th style="width:22%;" data-i18n="ctCol1">الأداة الإحصائية</th>
+                  <th style="width:38%;" data-i18n="ctCol2">الإجراء التحليلي المنفذ</th>
+                  <th style="width:40%;" data-i18n="ctCol3">القرار الإداري الناتج</th>
+                </tr>
+              </thead>
+              <tbody id="m1BusinessCaseRows"></tbody>
+            </table>
+          </div>
+          <div class="nb-header">
+            <span class="nb-topic-tag flex items-center gap-2">
+              <svg class="w-4 h-4 text-[#0F766E] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+              </svg>
+              <span data-i18n="m1ExamTag">اختبار Module 01 (6 أسئلة تطبيقية)</span>
+            </span>
+            <span id="m1ExamCounter" class="font-extrabold text-sm text-[#0F766E] bg-[#CCFBF1] px-3 py-1 rounded-full" aria-live="polite"></span>
+          </div>
+          <div id="m1ExamContainer"></div>
+          <div class="flex gap-3 flex-wrap mt-4">
+            <button type="button" class="btn-teal" onclick="submitExam('m1')">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              <span data-i18n="btnSubmit">تصحيح الاختبار</span>
+            </button>
+            <button type="button" class="nb-btn" onclick="resetExam('m1')">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+              </svg>
+              <span data-i18n="btnReset">إعادة المحاولة</span>
+            </button>
+          </div>
+          <div id="m1ExamBanner" role="status" aria-live="polite" class="hidden mt-5 bg-[#ECFDF5] border-2 border-[#059669] rounded-2xl p-5 text-center shadow-sm">
+            <div id="m1ExamScore" class="mono text-3xl font-extrabold text-[#065F46]"></div>
+            <div id="m1ExamMsg" class="font-extrabold text-[#0F172A] mt-1"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- =========================================================
+         VIEW C: MODULE 02 FULL WORKSPACE
+    ========================================================= -->
+    <div id="workspace-m2" class="workspace-view">
+      <div class="back-bar px-4 py-3 mb-6 flex items-center justify-between flex-wrap gap-3">
+        <button type="button" class="back-btn" onclick="openTrackDirectory('statistics')">
+          <svg class="w-4 h-4 shrink-0 icon-dir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>
+          </svg>
+          <span data-i18n="backToMods">العودة إلى بطاقات الوحدات (Modules)</span>
+        </button>
+        <span class="mono text-xs font-bold tracking-wider text-[var(--brand-teal)]">STATISTICS • MODULE 02</span>
+      </div>
+
+      <!-- HERO SECTION (Module 02) -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center pt-1 pb-8">
+        <div class="lg:col-span-6 min-w-0">
+          <div class="module-kicker mb-3.5">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 20h20"/><path d="M4 20c4 0 5-14 8-14s4 14 8 14"/>
+            </svg>
+            <span>MODULE 02 • PROBABILITY DISTRIBUTIONS &amp; INFERENCE</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-[2.35rem] font-black leading-tight text-[var(--text-primary)] mb-3.5" data-i18n="m2HeroTitle">الوحدة الثانية: التوزيعات الاحتمالية والتقدير الإحصائي</h1>
+          <p class="text-[0.98rem] text-[var(--text-muted)] leading-relaxed mb-5 max-w-[590px]" data-i18n="m2HeroSub">
+            شرح مبسط ومباشر (يناسب المبتدئ والطفل) مع تطبيقات عملية في الشركات: شجرة التوزيعات الاحتمالية (Normal, Binomial, Discrete Uniform)، التوحيد القياسي (Standardization) ودرجة Z-Score، نظرية النهاية المركزية (Central Limit Theorem) والخطأ المعياري (Standard Error)، والتقدير بنقطة وفترة الثقة (Confidence Intervals).
+          </p>
+          <div class="flex gap-2 flex-wrap">
+            <a href="#m2-dist-tree" class="t-chip">Normal • Binomial • Uniform</a>
+            <a href="#m2-zscore" class="t-chip">Standardization &amp; Z-Score</a>
+            <a href="#m2-clt" class="t-chip">Central Limit Theorem (CLT)</a>
+            <a href="#m2-clt" class="t-chip">Standard Error (SE)</a>
+            <a href="#m2-estimation" class="t-chip">Point vs Confidence Interval</a>
+            <a href="#m2-case" class="t-chip">Real Business Case</a>
+          </div>
+        </div>
+
+        <!-- Module 02 Formula Sheet -->
+        <div class="lg:col-span-6 min-w-0">
+          <div class="notebook-card">
+            <div class="spiral-rings" aria-hidden="true">
+              <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+              <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+              <div class="ring"></div>
+            </div>
+            <div class="nb-header">
+              <span class="nb-topic-tag flex items-center gap-2">
+                <svg class="w-4 h-4 text-[#0F766E] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+                <span data-i18n="m2CheatTitle">Module 02 — ورقة القوانين ومعادلات Excel</span>
+              </span>
+              <span class="mono text-xs font-bold text-[#0F766E] bg-[#CCFBF1] px-2.5 py-1 rounded-md">MATH + EXCEL</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[0.83rem]">
+              <div class="white-sheet !p-3.5">
+                <strong class="text-[#0F172A] block mb-1" data-i18n="m2Cheat1">التوزيع الطبيعي والتوحيد القياسي</strong>
+                <div class="eq-block"><span>N(μ, σ²) → N(0, 1)</span></div>
+                <div class="eq-block"><span>Z =</span><span class="frac"><span class="num">x − μ</span><span class="den">σ</span></span></div>
+                <div><span class="excel-pill">=STANDARDIZE(x, mean, std)</span></div>
+              </div>
+              <div class="white-sheet !p-3.5">
+                <strong class="text-[#0F172A] block mb-1" data-i18n="m2Cheat2">الخطأ المعياري (Standard Error)</strong>
+                <div class="eq-block"><span>SE =</span><span class="frac"><span class="num">σ</span><span class="den"><span class="sqrt"><span>√</span><span class="sqrt-body">n</span></span></span></span><span>or</span><span class="frac"><span class="num">s</span><span class="den"><span class="sqrt"><span>√</span><span class="sqrt-body">n</span></span></span></span></div>
+                <div><span class="excel-pill">=STDEV.S(range)/SQRT(n)</span></div>
+              </div>
+              <div class="white-sheet !p-3.5">
+                <strong class="text-[#0F172A] block mb-1" data-i18n="m2Cheat3">فترة الثقة (Confidence Interval)</strong>
+                <div class="eq-block"><span>CI = x̄ ± Z ·</span><span class="frac"><span class="num">s</span><span class="den"><span class="sqrt"><span>√</span><span class="sqrt-body">n</span></span></span></span></div>
+                <div><span class="excel-pill">=CONFIDENCE.NORM(0.05, s, n)</span></div>
+              </div>
+              <div class="white-sheet !p-3.5">
+                <strong class="text-[#0F172A] block mb-1" data-i18n="m2Cheat4">توزيع ذي الحدين والمنتظم</strong>
+                <div class="eq-block"><span>P(X=k) = C(n,k) pᵏ(1−p)ⁿ⁻ᵏ</span></div>
+                <div><span class="excel-pill">=BINOM.DIST(k, n, p, FALSE)</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- M02 LESSON 01: PROBABILITY DISTRIBUTIONS TREE -->
+      <section id="m2-dist-tree" class="mt-10">
+        <div class="mb-4 flex items-center justify-between flex-wrap gap-2">
+          <h2 class="text-xl sm:text-[1.42rem] font-black text-[var(--text-primary)] flex items-center gap-2.5 flex-wrap">
+            <span class="ch-num">M02 • 01</span>
+            <span data-i18n="m2Ch1Title">شجرة التوزيعات الاحتمالية (Probability Distributions Tree)</span>
+          </h2>
+        </div>
+        <div class="notebook-card">
+          <div class="spiral-rings" aria-hidden="true"><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div></div>
+          <div class="text-center">
+            <div class="t-root-node cursor-default" data-i18n="m2DistRoot">Probability Distributions (التوزيعات الاحتمالية)</div>
+            <div class="t-stem" aria-hidden="true"></div>
+            <div class="t-crossbar" aria-hidden="true"></div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 max-w-[1000px] mx-auto">
+              <div class="flex flex-col items-center">
+                <div class="t-stem" aria-hidden="true"></div>
+                <button type="button" class="t-dist-card active" id="dist-card-normal" aria-pressed="true" onclick="selectDist('normal')">
+                  <div class="font-black text-[#0F766E] text-[1rem]" data-i18n="m2NormH">1. التوزيع الطبيعي (Normal)</div>
+                  <div class="mono text-[0.76rem] text-[#475569] my-1">Bell Curve / Gaussian • N(μ, σ²)</div>
+                  <svg viewBox="0 0 180 85" class="w-[155px] h-[75px] mx-auto mt-1" role="img" aria-label="Normal Bell Curve">
+                    <line x1="15" y1="72" x2="165" y2="72" stroke="#64748B" stroke-width="2"/>
+                    <path d="M 20 72 C 55 72, 68 14, 90 14 C 112 14, 125 72, 160 72" fill="rgba(13,148,136,0.18)" stroke="#0D9488" stroke-width="2.5"/>
+                    <line x1="90" y1="14" x2="90" y2="72" stroke="#0F172A" stroke-width="1.5" stroke-dasharray="3,3"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="flex flex-col items-center">
+                <div class="t-stem" aria-hidden="true"></div>
+                <button type="button" class="t-dist-card" id="dist-card-binomial" aria-pressed="false" onclick="selectDist('binomial')">
+                  <div class="font-black text-[#1D4ED8] text-[1rem]" data-i18n="m2BinH">2. توزيع ذي الحدين (Binomial)</div>
+                  <div class="mono text-[0.76rem] text-[#475569] my-1">Two Outcomes (Success / Fail)</div>
+                  <svg viewBox="0 0 180 85" class="w-[155px] h-[75px] mx-auto mt-1" role="img" aria-label="Binomial Distribution bars">
+                    <line x1="15" y1="72" x2="165" y2="72" stroke="#64748B" stroke-width="2"/>
+                    <rect x="28" y="56" width="16" height="16" fill="#93C5FD" stroke="#1D4ED8"/>
+                    <rect x="52" y="38" width="16" height="34" fill="#3B82F6" stroke="#1D4ED8"/>
+                    <rect x="76" y="18" width="16" height="54" fill="#2563EB" stroke="#1E3A8A"/>
+                    <rect x="100" y="34" width="16" height="38" fill="#3B82F6" stroke="#1D4ED8"/>
+                    <rect x="124" y="58" width="16" height="14" fill="#93C5FD" stroke="#1D4ED8"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="flex flex-col items-center">
+                <div class="t-stem" aria-hidden="true"></div>
+                <button type="button" class="t-dist-card" id="dist-card-uniform" aria-pressed="false" onclick="selectDist('uniform')">
+                  <div class="font-black text-[#6D28D9] text-[1rem]" data-i18n="m2UniH">3. التوزيع المنتظم (Uniform)</div>
+                  <div class="mono text-[0.76rem] text-[#475569] my-1">Discrete Uniform (Die 1..6)</div>
+                  <svg viewBox="0 0 180 85" class="w-[155px] h-[75px] mx-auto mt-1" role="img" aria-label="Discrete Uniform Distribution bars">
+                    <line x1="15" y1="72" x2="165" y2="72" stroke="#64748B" stroke-width="2"/>
+                    <rect x="24" y="28" width="18" height="44" fill="#C4B5FD" stroke="#6D28D9"/>
+                    <rect x="46" y="28" width="18" height="44" fill="#C4B5FD" stroke="#6D28D9"/>
+                    <rect x="68" y="28" width="18" height="44" fill="#C4B5FD" stroke="#6D28D9"/>
+                    <rect x="90" y="28" width="18" height="44" fill="#C4B5FD" stroke="#6D28D9"/>
+                    <rect x="112" y="28" width="18" height="44" fill="#C4B5FD" stroke="#6D28D9"/>
+                    <rect x="134" y="28" width="18" height="44" fill="#C4B5FD" stroke="#6D28D9"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="white-sheet mt-5 text-start" style="border-top: 4px solid #0F766E;" aria-live="polite">
+              <h4 id="distTitle" class="text-[1.08rem] text-[#0F172A] font-black"></h4>
+              <div id="distKid" class="kid-story"></div>
+              <div id="distWork" class="practical-idea"></div>
+              <div id="distExcel" class="excel-pill"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- M02 LESSON 02: STANDARDIZATION & Z-SCORE -->
+      <section id="m2-zscore" class="mt-11">
+        <div class="mb-4 flex items-center justify-between flex-wrap gap-2">
+          <h2 class="text-xl sm:text-[1.42rem] font-black text-[var(--text-primary)] flex items-center gap-2.5 flex-wrap">
+            <span class="ch-num">M02 • 02</span>
+            <span data-i18n="m2Ch2Title">التوحيد القياسي ودرجة (Standardization &amp; Z-Score)</span>
+          </h2>
+        </div>
+        <div class="notebook-card">
+          <div class="spiral-rings" aria-hidden="true"><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="white-sheet">
+              <h4 class="font-black text-[#0F172A] text-[1rem]" data-i18n="m2ZConceptH">تحويل N(μ, σ²) إلى التوزيع القياسي N(0, 1):</h4>
+              <div class="eq-block mt-2">
+                <span>N(μ, σ²) → N(0, 1)</span><span>|</span><span>Z =</span><span class="frac"><span class="num">x − μ</span><span class="den">σ</span></span>
+              </div>
+              <div class="kid-story" data-i18n="m2ZKid">
+                <strong>شرح مبسط:</strong> تخيل أنك جبت 18 من 20 في العلوم، وأخوك جاب 85 من 100 في الرياضة. عشان نعرف مين أشطر مقارنة بباقي فصله، بنحوّل الدرجتين لمسطرة واحدة موحدة تبدأ من الصفر في المنتصف اسمها <strong>Z-Score</strong>!
+              </div>
+              <div class="practical-idea" data-i18n="m2ZWork">
+                <strong>تطبيق في الشركات:</strong> مقارنة أداء موظف مبيعات في فرع القاهرة (متوسط الفرع 100 ألف) بموظف في فرع أسوان (متوسط الفرع 40 ألف) لمعرفة من يتفوق على متوسط منطقته بعدد أكبر من الانحرافات المعيارية (<span class="mono">Z</span>).
+              </div>
+              <div class="excel-pill">=STANDARDIZE(x, mean, standard_dev)</div>
+            </div>
+            <div class="white-sheet">
+              <h4 class="font-black text-[#1D4ED8] text-[1rem] flex items-center gap-2">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/>
+                </svg>
+                <span data-i18n="m2ZSimH">حاسبة Z-Score التفاعلية:</span>
+              </h4>
+              <div class="sim-box mt-2.5">
+                <div class="flex justify-between text-sm font-extrabold text-[#0F172A]">
+                  <label for="zXSlider">Value (x):</label>
+                  <span class="mono text-[#1D4ED8]" id="zXOut">130</span>
+                </div>
+                <input type="range" id="zXSlider" min="40" max="160" value="130" oninput="updateZScore()">
+                <div class="flex justify-between text-sm font-extrabold text-[#0F172A]">
+                  <label for="zMuSlider">Mean (μ):</label>
+                  <span class="mono text-[#0F172A]" id="zMuOut">100</span>
+                </div>
+                <input type="range" id="zMuSlider" min="60" max="140" value="100" oninput="updateZScore()">
+                <div class="flex justify-between text-sm font-extrabold text-[#0F172A]">
+                  <label for="zSigSlider">Std Dev (σ):</label>
+                  <span class="mono text-[#0F172A]" id="zSigOut">15</span>
+                </div>
+                <input type="range" id="zSigSlider" min="5" max="30" value="15" oninput="updateZScore()">
+                <div class="mt-2 p-3.5 bg-white rounded-xl border border-[#CBD5E1] text-center shadow-sm" aria-live="polite">
+                  <div class="mono text-2xl font-extrabold text-[#0F766E]" id="zResultVal">Z = +2.00</div>
+                  <div id="zInterpret" class="text-[0.86rem] font-bold text-[#1E293B] mt-1"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- M02 LESSON 03 & 04: CLT, STANDARD ERROR & ESTIMATION -->
+      <section id="m2-clt" class="mt-11">
+        <div class="mb-4 flex items-center justify-between flex-wrap gap-2">
+          <h2 class="text-xl sm:text-[1.42rem] font-black text-[var(--text-primary)] flex items-center gap-2.5 flex-wrap">
+            <span class="ch-num">M02 • 03</span>
+            <span data-i18n="m2Ch3Title">نظرية النهاية المركزية (CLT)، الخطأ المعياري (SE)، والتقدير وفترة الثقة</span>
+          </h2>
+        </div>
+        <div class="notebook-card">
+          <div class="spiral-rings" aria-hidden="true"><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <div class="white-sheet" style="border-top: 4px solid #0F766E;">
+              <h4 class="font-black text-[#0F766E] text-[1rem]" data-i18n="m2CltH">1. نظرية النهاية المركزية (Central Limit Theorem)</h4>
+              <div class="kid-story" data-i18n="m2CltKid">
+                <strong>شرح مبسط:</strong> لو سألت 3 أطفال بس عن مصروفهم ممكن يطلع رقم شاذ، لكن لو سألت مجموعات كل مجموعة فيها 40 طالب (n ≥ 30)، متوسطات المجموعات هترسم شكل الجرس حول الرقم الحقيقي للمدرسة كلها!
+              </div>
+              <div class="practical-idea" data-i18n="m2CltWork">
+                <strong>تطبيق في الشركات:</strong> فواتير التجارة الإلكترونية ملتوية لليمين، لكن بفضل CLT تتوزع متوسطات العينات الكبيرة طبيعياً حول متوسط المجتمع μ.
+              </div>
+            </div>
+
+            <div class="white-sheet" style="border-top: 4px solid #6D28D9;">
+              <div class="flex justify-between items-center flex-wrap gap-2">
+                <h4 class="font-black text-[#6D28D9] text-[1rem]" data-i18n="m2SeH">2. الخطأ المعياري (Standard Error • SE)</h4>
+                <div class="eq-block !m-0"><span>SE =</span><span class="frac"><span class="num">s</span><span class="den"><span class="sqrt"><span>√</span><span class="sqrt-body">n</span></span></span></span></div>
+              </div>
+              <div class="sim-box mt-3">
+                <div class="flex justify-between text-sm font-extrabold text-[#0F172A]">
+                  <label for="seSlider">Sample Size (n) [s = 20]:</label>
+                  <span class="mono text-[#6D28D9]" id="seNVal">n = 25</span>
+                </div>
+                <input type="range" id="seSlider" min="4" max="400" step="4" value="25" oninput="updateSE()">
+                <div class="flex justify-between items-center mt-1 bg-white px-3.5 py-2.5 rounded-xl border border-[#CBD5E1]" aria-live="polite">
+                  <span class="text-sm font-bold text-[#334155]">Standard Error (SE):</span>
+                  <span class="mono text-xl font-extrabold text-[#0F766E]" id="seResult">4.00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="m2-estimation" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="white-sheet" style="border-inline-start: 5px solid #2563EB;">
+              <h4 class="text-[#1D4ED8] font-black text-[1rem]" data-i18n="m2PtH">3. التقدير بنقطة وفترة الثقة (Point vs Confidence Interval)</h4>
+              <div class="eq-block mt-1.5"><span>CI = x̄ ± Z · SE</span></div>
+              <div class="kid-story" data-i18n="m2PtKid">
+                <strong>شرح مبسط:</strong> التقدير بنقطة كأنك بتصطاد سمكة برمح واحد رفيع (رقم واحد)، أما فترة الثقة فهي <strong>شبكة صيد واسعة</strong> (من حد أدنى لحد أقصى) تضمن إنك تصطاد القيمة الحقيقية بثقة 95%!
+              </div>
+              <div class="excel-pill">=CONFIDENCE.NORM(0.05, std_dev, n)</div>
+            </div>
+
+            <div class="white-sheet" style="border-inline-start: 5px solid #D97706;">
+              <h4 class="text-[#B45309] font-black text-[1rem]" data-i18n="m2PropH">4. شروط المقدِّر الجيد: Unbiased &amp; Efficient</h4>
+              <p class="text-[0.88rem] text-[#334155] mt-2 leading-relaxed" data-i18n="m2PropD">
+                <strong>غير متحيز (Unbiased):</strong> متوسط التقديرات يصيب مركز الهدف الحقيقي دون انحراف.<br>
+                <strong>كفء (Efficient):</strong> يمتلك أقل تباين (Variance) وأقل خطأ معياري بين كل المقدرات.
+              </p>
+              <div class="practical-idea" data-i18n="m2PropWork">
+                <strong>تطبيق عملي:</strong> عند تقدير متوسط إنفاق العملاء في توزيع طبيعي، يكون المتوسط الحسابي (x̄) أكثر كفاءة وأقل تبايناً من الوسيط.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- M02 REAL BUSINESS CASE & EXAM -->
+      <section id="m2-case" class="mt-11">
+        <div class="mb-4 flex items-center justify-between flex-wrap gap-2">
+          <h2 class="text-xl sm:text-[1.42rem] font-black text-[var(--text-primary)] flex items-center gap-2.5 flex-wrap">
+            <span class="ch-num">M02 • CASE &amp; EXAM</span>
+            <span data-i18n="m2CaseExamTitle">دراسة حالة التوصيل والتحويل واختبار الوحدة الثانية</span>
+          </h2>
+        </div>
+        <div class="notebook-card">
+          <div class="spiral-rings" aria-hidden="true"><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div></div>
+          <div class="table-responsive mb-6">
+            <table class="calc-table case-table">
+              <thead>
+                <tr>
+                  <th style="width:24%;" data-i18n="m2CtCol1">المفهوم في Module 02</th>
+                  <th style="width:38%;" data-i18n="m2CtCol2">التطبيق في الشركة</th>
+                  <th style="width:38%;" data-i18n="m2CtCol3">القرار الإداري الناتج</th>
+                </tr>
+              </thead>
+              <tbody id="m2BusinessCaseRows"></tbody>
+            </table>
+          </div>
+          <div class="nb-header">
+            <span class="nb-topic-tag flex items-center gap-2">
+              <svg class="w-4 h-4 text-[#0F766E] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+              </svg>
+              <span data-i18n="m2ExamTag">اختبار Module 02 (6 أسئلة تطبيقية)</span>
+            </span>
+            <span id="m2ExamCounter" class="font-extrabold text-sm text-[#0F766E] bg-[#CCFBF1] px-3 py-1 rounded-full" aria-live="polite"></span>
+          </div>
+          <div id="m2ExamContainer"></div>
+          <div class="flex gap-3 flex-wrap mt-4">
+            <button type="button" class="btn-teal" onclick="submitExam('m2')">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              <span data-i18n="btnSubmit">تصحيح الاختبار</span>
+            </button>
+            <button type="button" class="nb-btn" onclick="resetExam('m2')">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+              </svg>
+              <span data-i18n="btnReset">إعادة المحاولة</span>
+            </button>
+          </div>
+          <div id="m2ExamBanner" role="status" aria-live="polite" class="hidden mt-5 bg-[#ECFDF5] border-2 border-[#059669] rounded-2xl p-5 text-center shadow-sm">
+            <div id="m2ExamScore" class="mono text-3xl font-extrabold text-[#065F46]"></div>
+            <div id="m2ExamMsg" class="font-extrabold text-[#0F172A] mt-1"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <footer class="text-center py-7 px-4 text-[var(--text-muted)] text-sm border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/40">
+    <strong class="text-[var(--text-primary)] font-sans">Data Analytics Notes</strong> • <span data-i18n="footerTxt">منصة تعلم تحليل البيانات — Statistics • Excel • SQL • Data Cleaning</span>
+  </footer>
+
+  <script>
+    /* =========================================
+       STATE & TRACK DIRECTORY DATA
+    ========================================= */
+    let currentLang = 'ar';
+    let currentTrack = 'statistics';
+    let currentTreeKey = 'nominal';
+    let currentDispMode = 'tight';
+    let currentDistKey = 'normal';
+
+    const SVG_ARROW_RIGHT = `<svg class="w-4 h-4 shrink-0 icon-dir card-cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`;
+    const SVG_CLOCK = `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
+    const SVG_CHECK_CIRCLE = `<svg class="w-4 h-4 shrink-0 inline-block align-text-bottom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`;
+    const SVG_X_CIRCLE = `<svg class="w-4 h-4 shrink-0 inline-block align-text-bottom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`;
+
+    const tracksDirectory = {
+      statistics: {
+        badge: 'TRACK 01 • STATISTICS',
+        arTitle: 'مسار الإحصاء وتحليل البيانات (Statistics)',
+        enTitle: 'Statistics for Data Analytics Track',
+        arDesc: 'اختر الوحدة التعليمية واضغط على البطاقة لفتح الشرح الكامل، القوانين، المحاكاة التفاعلية، ودراسة الحالة.',
+        enDesc: 'Click any module card below to open its full interactive guide, formulas, simulators, and business case study.',
+        modules: [
+          {
+            id: 'm1',
+            ready: true,
+            code: 'MODULE 01',
+            arTitle: 'أساسيات الإحصاء الوصفي',
+            enTitle: 'Basics of Descriptive Statistics',
+            arDesc: 'المجتمع والعينة، شجرة البيانات، الرسومات (Pareto, Histogram, Crosstab, Scatter)، المركز، التشتت (CV)، والارتباط.',
+            enDesc: 'Population vs. Sample, Data Tree, Visuals (Pareto, Histogram, Crosstab, Scatter), Center, CV, and Correlation.',
+            svg: `<svg viewBox="0 0 220 110" class="w-[196px] h-[98px]" aria-hidden="true">
+              <line x1="25" y1="90" x2="195" y2="90" stroke="#475569" stroke-width="2"/>
+              <rect x="38" y="55" width="22" height="35" rx="3" fill="#38BDF8"/>
+              <rect x="60" y="30" width="22" height="60" rx="3" fill="#2DD4BF"/>
+              <rect x="82" y="20" width="22" height="70" rx="3" fill="#2DD4BF"/>
+              <rect x="104" y="42" width="22" height="48" rx="3" fill="#38BDF8"/>
+              <path d="M135 85 C150 85, 158 25, 172 25 C186 25, 192 85, 205 85" fill="none" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>`
+          },
+          {
+            id: 'm2',
+            ready: true,
+            code: 'MODULE 02',
+            arTitle: 'التوزيعات الاحتمالية والتقدير',
+            enTitle: 'Probability Distributions & Estimation',
+            arDesc: 'Normal & Binomial & Uniform، التوحيد القياسي (Z-Score)، النهاية المركزية (CLT)، والخطأ المعياري وفترة الثقة.',
+            enDesc: 'Normal, Binomial & Uniform distributions, Standardization (Z-Score), CLT, Standard Error, and Confidence Intervals.',
+            svg: `<svg viewBox="0 0 220 110" class="w-[196px] h-[98px]" aria-hidden="true">
+              <line x1="20" y1="88" x2="200" y2="88" stroke="#475569" stroke-width="2"/>
+              <path d="M 25 88 C 65 88, 82 20, 110 20 C 138 20, 155 88, 195 88" fill="rgba(45,212,191,0.20)" stroke="#2DD4BF" stroke-width="3"/>
+              <line x1="110" y1="20" x2="110" y2="88" stroke="#FBBF24" stroke-width="2" stroke-dasharray="4,3"/>
+              <line x1="82" y1="45" x2="82" y2="88" stroke="#38BDF8" stroke-width="1.5"/>
+              <line x1="138" y1="45" x2="138" y2="88" stroke="#38BDF8" stroke-width="1.5"/>
+            </svg>`
+          },
+          {
+            id: 'm3',
+            ready: false,
+            code: 'MODULE 03',
+            arTitle: 'اختبار الفرضيات وتجارب الأعمال',
+            enTitle: 'Hypothesis Testing & A/B Tests',
+            arDesc: 'الفرضية الصفرية والبديلة (H₀ vs H₁)، قيمة الاحتمال (p-value)، واختبارات t-test لاتخاذ قرارات الأعمال.',
+            enDesc: 'Null vs. Alternative Hypothesis (H₀ vs H₁), p-values, and t-tests for business A/B experimentation.',
+            svg: `<svg viewBox="0 0 220 110" class="w-[196px] h-[98px]" aria-hidden="true">
+              <line x1="20" y1="88" x2="200" y2="88" stroke="#475569" stroke-width="2"/>
+              <path d="M 25 88 C 60 88, 75 24, 100 24 C 125 24, 140 88, 175 88" fill="none" stroke="#94A3B8" stroke-width="2.5"/>
+              <path d="M 145 72 C 155 82, 165 88, 175 88 L 145 88 Z" fill="#FB7185"/>
+              <text x="110" y="16" fill="#CBD5E1" font-family="IBM Plex Mono" font-size="10" text-anchor="middle">p-value &lt; 0.05</text>
+            </svg>`
+          }
+        ]
+      },
+      excel: {
+        badge: 'TRACK 02 • MICROSOFT EXCEL',
+        arTitle: 'مسار الإكسل لتحليل البيانات (Excel)',
+        enTitle: 'Excel for Data Analytics Track',
+        arDesc: 'وحدات الإكسل العملية: دوال البحث، التجميع الشرطي، والجداول المحورية ولوحات المؤشرات.',
+        enDesc: 'Practical Excel modules: Lookup functions, conditional aggregations, Pivot Tables, and dynamic dashboards.',
+        modules: [
+          {
+            id: 'ex1', ready: false, code: 'EXCEL • MODULE 01',
+            arTitle: 'دوال البحث والتجميع الشرطي', enTitle: 'Lookup & Conditional Formulas',
+            arDesc: 'XLOOKUP, INDEX-MATCH, SUMIFS, COUNTIFS, AVERAGEIFS لبناء تقارير مالية وتشغيلية دقيقة.',
+            enDesc: 'XLOOKUP, INDEX-MATCH, SUMIFS, COUNTIFS, and AVERAGEIFS for operational reporting.',
+            svg: `<svg viewBox="0 0 220 110" class="w-[196px] h-[98px]" aria-hidden="true"><rect x="35" y="20" width="150" height="70" rx="6" fill="none" stroke="#2DD4BF" stroke-width="2"/><line x1="35" y1="42" x2="185" y2="42" stroke="#2DD4BF" stroke-width="2"/><line x1="85" y1="20" x2="85" y2="90" stroke="#475569" stroke-width="1.5"/><line x1="135" y1="20" x2="135" y2="90" stroke="#475569" stroke-width="1.5"/></svg>`
+          },
+          {
+            id: 'ex2', ready: false, code: 'EXCEL • MODULE 02',
+            arTitle: 'الجداول المحورية (Pivot Tables)', enTitle: 'Pivot Tables & Interactive Slicers',
+            arDesc: 'تلخيص مئات الآلاف من السجلات وبناء لوحات متابعة تفاعلية للإدارة.',
+            enDesc: 'Summarizing hundreds of thousands of rows into interactive executive Pivot dashboards.',
+            svg: `<svg viewBox="0 0 220 110" class="w-[196px] h-[98px]" aria-hidden="true"><rect x="45" y="35" width="26" height="50" rx="3" fill="#2DD4BF"/><rect x="85" y="20" width="26" height="65" rx="3" fill="#38BDF8"/><rect x="125" y="45" width="26" height="40" rx="3" fill="#A78BFA"/></svg>`
+          }
+        ]
+      },
+      sql: {
+        badge: 'TRACK 03 • SQL DATABASES',
+        arTitle: 'مسار قواعد البيانات والاستعلام (SQL)',
+        enTitle: 'SQL for Data Analytics Track',
+        arDesc: 'استخراج البيانات وربط الجداول وتلخيص ملايين السجلات مباشرة من قواعد البيانات.',
+        enDesc: 'Querying, joining, and aggregating relational tables at scale.',
+        modules: [
+          {
+            id: 'sql1', ready: false, code: 'SQL • MODULE 01',
+            arTitle: 'أساسيات الاستعلام والتجميع', enTitle: 'SELECT, WHERE, GROUP BY & HAVING',
+            arDesc: 'فلترة السجلات وحساب مؤشرات الأداء لكل فرع أو فئة منتجات.',
+            enDesc: 'Filtering records and computing KPIs across branches and product lines.',
+            svg: `<svg viewBox="0 0 220 110" class="w-[196px] h-[98px]" aria-hidden="true"><ellipse cx="110" cy="30" rx="50" ry="12" fill="none" stroke="#38BDF8" stroke-width="2"/><path d="M60 30 V75 C60 82 160 82 160 75 V30" fill="none" stroke="#38BDF8" stroke-width="2"/></svg>`
+          },
+          {
+            id: 'sql2', ready: false, code: 'SQL • MODULE 02',
+            arTitle: 'ربط الجداول والدوال التحليلية', enTitle: 'JOINS, CTEs & Window Functions',
+            arDesc: 'دمج جداول العملاء والطلبات وحساب الترتيب والمجاميع التراكمية.',
+            enDesc: 'Joining customer and order tables and computing rankings and running totals.',
+            svg: `<svg viewBox="0 0 220 110" class="w-[196px] h-[98px]" aria-hidden="true"><circle cx="92" cy="55" r="28" fill="rgba(45,212,191,0.22)" stroke="#2DD4BF" stroke-width="2"/><circle cx="128" cy="55" r="28" fill="rgba(56,189,248,0.22)" stroke="#38BDF8" stroke-width="2"/></svg>`
+          }
+        ]
+      },
+      cleaning: {
+        badge: 'TRACK 04 • DATA CLEANING',
+        arTitle: 'مسار تنظيف وتجهيز البيانات (Data Cleaning)',
+        enTitle: 'Data Cleaning & Preparation Track',
+        arDesc: 'تحويل البيانات الخام المليئة بالأخطاء والتكرارات إلى جداول نظيفة جاهزة للتحليل.',
+        enDesc: 'Transforming messy, duplicate, or inconsistent raw exports into analysis-ready datasets.',
+        modules: [
+          {
+            id: 'cl1', ready: false, code: 'CLEANING • MODULE 01',
+            arTitle: 'معالجة القيم المفقودة والتكرارات', enTitle: 'Missing Values, Duplicates & Outliers',
+            arDesc: 'تنظيف البيانات باستخدام Power Query واكتشاف القيم الشاذة بـ Z-Score و IQR.',
+            enDesc: 'Cleaning datasets with Power Query and detecting anomalies via Z-Score and IQR.',
+            svg: `<svg viewBox="0 0 220 110" class="w-[196px] h-[98px]" aria-hidden="true"><polygon points="55,25 165,25 125,65 125,90 95,90 95,65" fill="rgba(45,212,191,0.2)" stroke="#2DD4BF" stroke-width="2" stroke-linejoin="round"/></svg>`
+          }
+        ]
+      }
+    };
+
+    /* =========================================
+       NAVIGATION: DIRECTORY VS MODULE WORKSPACE
+    ========================================= */
+    function scrollToTopSmooth() {
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
+
+    function openTrackDirectory(trackKey) {
+      currentTrack = trackKey;
+      ['statistics', 'excel', 'sql', 'cleaning'].forEach(t => {
+        const btn = document.getElementById('nav-' + t);
+        const isActive = t === trackKey;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      });
+
+      document.querySelectorAll('.workspace-view').forEach(v => v.classList.remove('active'));
+      document.getElementById('directory-view').classList.add('active');
+
+      renderDirectoryCards();
+      scrollToTopSmooth();
+    }
+
+    function openModuleWorkspace(modId) {
+      document.querySelectorAll('.workspace-view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById('workspace-' + modId);
+      if (target) {
+        target.classList.add('active');
+        scrollToTopSmooth();
+      }
+    }
+
+    function renderDirectoryCards() {
+      const t = tracksDirectory[currentTrack];
+      document.getElementById('dirTrackBadge').textContent = t.badge;
+      document.getElementById('dirTrackTitle').textContent = (currentLang === 'ar') ? t.arTitle : t.enTitle;
+      document.getElementById('dirTrackDesc').textContent = (currentLang === 'ar') ? t.arDesc : t.enDesc;
+
+      const readyCount = t.modules.filter(m => m.ready).length;
+      const totalCount = t.modules.length;
+      const statsEl = document.getElementById('dirTrackStats');
+      if (statsEl) {
+        const readyLabel = currentLang === 'ar' ? 'وحدات تفاعلية متاحة' : 'Interactive Ready';
+        const totalLabel = currentLang === 'ar' ? 'إجمالي الوحدات' : 'Total Modules';
+        statsEl.innerHTML = `
+          <div class="px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 text-center min-w-[116px]">
+            <div class="mono text-xl font-extrabold text-[var(--brand-teal)]">${readyCount}</div>
+            <div class="text-xs font-bold text-[var(--text-muted)]">${readyLabel}</div>
+          </div>
+          <div class="px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 text-center min-w-[116px]">
+            <div class="mono text-xl font-extrabold text-[var(--text-primary)]">${totalCount}</div>
+            <div class="text-xs font-bold text-[var(--text-muted)]">${totalLabel}</div>
+          </div>
+        `;
+      }
+
+      const grid = document.getElementById('moduleCardsContainer');
+      grid.innerHTML = '';
+      t.modules.forEach(m => {
+        const title = (currentLang === 'ar') ? m.arTitle : m.enTitle;
+        const desc = (currentLang === 'ar') ? m.arDesc : m.enDesc;
+        const ctaText = m.ready
+          ? (currentLang === 'ar' ? 'اضغط لفتح الوحدة' : 'Click to Open Module')
+          : (currentLang === 'ar' ? 'قريباً في السلسلة' : 'Coming Soon');
+        const statusBadge = m.ready
+          ? `<span class="card-status-pill card-status-ready"><span class="w-1.5 h-1.5 rounded-full bg-[#2DD4BF]" aria-hidden="true"></span>${currentLang === 'ar' ? 'تفاعلي' : 'Interactive'}</span>`
+          : `<span class="card-status-pill card-status-soon">${SVG_CLOCK}<span>${currentLang === 'ar' ? 'قريباً' : 'Upcoming'}</span></span>`;
+
+        const innerMarkup = `
+          <div class="card-cover-svg">
+            ${statusBadge}
+            ${m.svg}
+          </div>
+          <div class="card-door-body">
+            <div>
+              <div class="card-mod-code">${m.code}</div>
+              <h3>${title}</h3>
+              <p>${desc}</p>
+            </div>
+            <div class="card-door-footer" style="color:${m.ready ? 'var(--brand-teal)' : 'var(--text-muted)'};">
+              <span>${ctaText}</span>
+              ${m.ready ? SVG_ARROW_RIGHT : SVG_CLOCK}
+            </div>
+          </div>
+        `;
+
+        if (m.ready) {
+          grid.innerHTML += `<button type="button" class="module-door-card" onclick="openModuleWorkspace('${m.id}')">${innerMarkup}</button>`;
+        } else {
+          grid.innerHTML += `<article class="module-door-card coming-soon" aria-disabled="true">${innerMarkup}</article>`;
+        }
+      });
+    }
+
+    /* =========================================
+       BILINGUAL DICTIONARY FOR WORKSPACE 1 & 2
+    ========================================= */
+    const i18n = {
+      ar: {
+        skipMain: 'تخطي إلى المحتوى الرئيسي',
+        navStat: 'Statistics',
+        navExcel: 'Excel',
+        navSql: 'SQL',
+        navClean: 'Data Cleaning',
+        backToMods: 'العودة إلى بطاقات الوحدات (Modules)',
+        m1HeroTitle: 'الوحدة الأولى: أساسيات الإحصاء الوصفي وتحليل البيانات',
+        m1HeroSub: 'المدخل التأسيسي لسلسلة تحليل البيانات: المجتمع والعينة، شجرة البيانات ومستويات القياس، الجداول التكرارية والرسومات البيانية (Bar, Pie, Pareto, Histogram, Crosstab, Scatter)، مقاييس النزعة والتشتت (CV)، التغاير والارتباط، مع حالة تطبيقية لشركة اتصالات وتجارة إلكترونية.',
+        m1CheatTitle: 'Module 01 — ورقة القوانين الإحصائية',
+        m1Cheat1: 'المتوسط الحسابي والوسيط',
+        m1Cheat2: 'عرض الفئة والتكرار النسبي',
+        m1Cheat3: 'التباين والانحراف ومعامل الاختلاف',
+        m1Cheat4: 'التغاير ومعامل الارتباط',
+        m1Ch1Title: 'المجتمع والعينة وشجرة البيانات ومستويات القياس',
+        m1PopTitle: '1. المجتمع الإحصائي (Population • P / N)',
+        m1PopDesc: 'يشمل <strong>جميع</strong> العناصر أو الأفراد محل الدراسة دون استثناء، وتُسمى مقاييسه معلمات (Parameters).',
+        m1PopIdea: '<strong>تطبيق عملي:</strong> قاعدة بيانات جميع عملاء شركة اتصالات (5 مليون مشترك) لحساب إجمالي الإيرادات الشهرية بدقة مطلقة من نظام الفوترة.',
+        m1SampTitle: '2. العينة الإحصائية (Sample • S / n)',
+        m1SampDesc: 'جزء ممثّل يتم سحبه من المجتمع لتوفير الوقت والتكلفة، وتُسمى مقاييسه إحصاءات (Statistics).',
+        m1SampIdea: '<strong>تطبيق عملي:</strong> اختيار 1,000 مكالمة عشوائية من أصل 200,000 مكالمة أسبوعية في مركز خدمة العملاء لتقييم جودة الخدمة.',
+        m1TreeRoot: 'أنواع البيانات ومستويات القياس (Types of Data & Measurement Levels)',
+        m1TreeQual: 'بيانات فئوية / وصفية',
+        m1TreeNom: 'اسمية (بدون ترتيب)',
+        m1TreeOrd: 'ترتيبية (برتب منطقية)',
+        m1TreeQuant: 'بيانات رقمية / كمية',
+        m1TreeDisc: 'منفصلة (تُعدّ بالواحدة)',
+        m1TreeCont: 'متصلة (تُقاس بكسور)',
+        m1TreeInt: 'فترية (صفر اعتباري)',
+        m1TreeRat: 'نسبية (صفر مطلق)',
+        m1Ch2Title: 'الجداول التكرارية والرسومات البيانية (Categorical & Numerical Visuals)',
+        m1PieH: '1. المخطط الدائري (Pie Chart)',
+        m1PieIdea: '<strong>تطبيق عملي:</strong> توزيع الحصة السوقية لمبيعات الشركة حسب طريقة الدفع (كاش 50%، بطاقة 35%، محفظة 15%).',
+        m1BarH: '2. الأعمدة البيانية (Bar Chart)',
+        m1BarIdea: '<strong>تطبيق عملي:</strong> مقارنة عدد تذاكر الدعم الفني المفتوحة في كل فرع (القاهرة، الإسكندرية، المنصورة).',
+        m1ParetoH: '3. مخطط باريتو (Pareto Diagram)',
+        m1ParetoIdea: '<strong>تطبيق عملي:</strong> اكتشاف أن 80% من شكاوى العملاء سببها مشكلتان فقط (تأخر الشحن وبطء التطبيق).',
+        m1HistH: '4. المدرج التكراري (Histogram & Intervals)',
+        m1HistIdea: '<strong>تطبيق عملي:</strong> تقسيم أعمار 10,000 مستخدم (18-68 سنة) إلى 5 فئات بعرض 10 سنوات لتحديد الفئة الأكثر شراءً.',
+        m1CrossH: '5. الجدول المتقاطع ومخطط التشتت (Crosstable & Scatter)',
+        m1Ch3Title: 'المركز، التباين، معامل الاختلاف (CV)، والتغاير والارتباط',
+        m1DispTableH: 'جدول حساب التباين والانحراف المعياري:',
+        m1CovCorrH: 'التغاير (Covariance) ومعامل الارتباط (Correlation)',
+        m1CovCorrIdea: '<strong>تطبيق عملي:</strong> الارتباط يحل مشكلة أرقام التغاير الضخمة، بينما <span class="mono">r = +0.88</span> بين المظلات والقهوة سببه هطول الأمطار (الارتباط لا يثبت السببية).',
+        m1CaseExamTitle: 'دراسة حالة NileConnect واختبار الوحدة الأولى',
+        ctCol1: 'الأداة الإحصائية',
+        ctCol2: 'الإجراء التحليلي المنفذ',
+        ctCol3: 'القرار الإداري الناتج',
+        m1ExamTag: 'اختبار Module 01 (6 أسئلة تطبيقية)',
+        btnSubmit: 'تصحيح الاختبار',
+        btnReset: 'إعادة المحاولة',
+
+        /* MODULE 02 KEYS */
+        m2HeroTitle: 'الوحدة الثانية: التوزيعات الاحتمالية والتقدير الإحصائي',
+        m2HeroSub: 'شرح مبسط ومباشر (يناسب المبتدئ والطفل) مع تطبيقات عملية في الشركات: شجرة التوزيعات الاحتمالية (Normal, Binomial, Discrete Uniform)، التوحيد القياسي (Standardization) ودرجة Z-Score، نظرية النهاية المركزية (Central Limit Theorem) والخطأ المعياري (Standard Error)، والتقدير بنقطة وفترة الثقة (Confidence Intervals).',
+        m2CheatTitle: 'Module 02 — ورقة القوانين ومعادلات Excel',
+        m2Cheat1: 'التوزيع الطبيعي والتوحيد القياسي',
+        m2Cheat2: 'الخطأ المعياري (Standard Error)',
+        m2Cheat3: 'فترة الثقة (Confidence Interval)',
+        m2Cheat4: 'توزيع ذي الحدين والمنتظم',
+        m2Ch1Title: 'شجرة التوزيعات الاحتمالية (Probability Distributions Tree)',
+        m2DistRoot: 'Probability Distributions (التوزيعات الاحتمالية)',
+        m2NormH: '1. التوزيع الطبيعي (Normal)',
+        m2BinH: '2. توزيع ذي الحدين (Binomial)',
+        m2UniH: '3. التوزيع المنتظم (Uniform)',
+        m2Ch2Title: 'التوحيد القياسي ودرجة (Standardization & Z-Score)',
+        m2ZConceptH: 'تحويل N(μ, σ²) إلى التوزيع القياسي N(0, 1):',
+        m2ZKid: '<strong>شرح مبسط:</strong> تخيل أنك جبت 18 من 20 في العلوم، وأخوك جاب 85 من 100 في الرياضة. عشان نعرف مين أشطر مقارنة بباقي فصله، بنحوّل الدرجتين لمسطرة واحدة موحدة تبدأ من الصفر في المنتصف اسمها <strong>Z-Score</strong>!',
+        m2ZWork: '<strong>تطبيق في الشركات:</strong> مقارنة أداء موظف مبيعات في فرع القاهرة (متوسط الفرع 100 ألف) بموظف في فرع أسوان (متوسط الفرع 40 ألف) لمعرفة من يتفوق على متوسط منطقته بعدد أكبر من الانحرافات المعيارية (<span class="mono">Z</span>).',
+        m2ZSimH: 'حاسبة Z-Score التفاعلية:',
+        m2Ch3Title: 'نظرية النهاية المركزية (CLT)، الخطأ المعياري (SE)، والتقدير وفترة الثقة',
+        m2CltH: '1. نظرية النهاية المركزية (Central Limit Theorem)',
+        m2CltKid: '<strong>شرح مبسط:</strong> لو سألت 3 أطفال بس عن مصروفهم ممكن يطلع رقم شاذ، لكن لو سألت مجموعات كل مجموعة فيها 40 طالب (n ≥ 30)، متوسطات المجموعات هترسم شكل الجرس حول الرقم الحقيقي للمدرسة كلها!',
+        m2CltWork: '<strong>تطبيق في الشركات:</strong> فواتير التجارة الإلكترونية ملتوية لليمين، لكن بفضل CLT تتوزع متوسطات العينات الكبيرة طبيعياً حول متوسط المجتمع μ.',
+        m2SeH: '2. الخطأ المعياري (Standard Error • SE)',
+        m2PtH: '3. التقدير بنقطة وفترة الثقة (Point vs Confidence Interval)',
+        m2PtKid: '<strong>شرح مبسط:</strong> التقدير بنقطة كأنك بتصطاد سمكة برمح واحد رفيع (رقم واحد)، أما فترة الثقة فهي <strong>شبكة صيد واسعة</strong> (من حد أدنى لحد أقصى) تضمن إنك تصطاد القيمة الحقيقية بثقة 95%!',
+        m2PropH: '4. شروط المقدِّر الجيد: Unbiased & Efficient',
+        m2PropD: '<strong>غير متحيز (Unbiased):</strong> متوسط التقديرات يصيب مركز الهدف الحقيقي دون انحراف.<br><strong>كفء (Efficient):</strong> يمتلك أقل تباين (Variance) وأقل خطأ معياري بين كل المقدرات.',
+        m2PropWork: '<strong>تطبيق عملي:</strong> عند تقدير متوسط إنفاق العملاء في توزيع طبيعي، يكون المتوسط الحسابي (x̄) أكثر كفاءة وأقل تبايناً من الوسيط.',
+        m2CaseExamTitle: 'دراسة حالة التوصيل والتحويل واختبار الوحدة الثانية',
+        m2CtCol1: 'المفهوم في Module 02',
+        m2CtCol2: 'التطبيق في الشركة',
+        m2CtCol3: 'القرار الإداري الناتج',
+        m2ExamTag: 'اختبار Module 02 (6 أسئلة تطبيقية)',
+        footerTxt: 'منصة تعلم تحليل البيانات — Statistics • Excel • SQL • Data Cleaning'
+      },
+      en: {
+        skipMain: 'Skip to main content',
+        navStat: 'Statistics',
+        navExcel: 'Excel',
+        navSql: 'SQL',
+        navClean: 'Data Cleaning',
+        backToMods: 'Back to Modules Directory',
+        m1HeroTitle: 'Module 01: Basics of Statistics & Data Analytics',
+        m1HeroSub: 'The foundational module of the Data Analytics Series: Population vs. Sample, Data Types & Measurement Levels, Frequency Tables & Charts (Bar, Pie, Pareto, Histogram, Crosstab, Scatter), Central Tendency & Dispersion (CV), Covariance & Correlation, plus a Telecom & E-Commerce company case study.',
+        m1CheatTitle: 'Module 01 — Statistical Formula Sheet',
+        m1Cheat1: 'Mean & Median',
+        m1Cheat2: 'Interval Width & Rel. Freq',
+        m1Cheat3: 'Variance, Std Dev & CV',
+        m1Cheat4: 'Covariance & Correlation',
+        m1Ch1Title: 'Population, Sample, Data Tree & Measurement Levels',
+        m1PopTitle: '1. Population (P / N)',
+        m1PopDesc: 'Includes <strong>all</strong> items or individuals under study; its summary metrics are called Parameters (μ, σ).',
+        m1PopIdea: '<strong>Practical Application:</strong> Querying the entire billing database of a telecom operator (5M subscribers) to compute exact total monthly revenue.',
+        m1SampTitle: '2. Sample (S / n)',
+        m1SampDesc: 'A representative subset drawn from the population to save time and cost; its metrics are called Statistics (x̄, s).',
+        m1SampIdea: '<strong>Practical Application:</strong> Auditing 1,000 randomly sampled calls out of 200,000 weekly customer support calls to measure QA scores.',
+        m1TreeRoot: 'Types of Data & Measurement Levels',
+        m1TreeQual: 'Categorical / Qualitative',
+        m1TreeNom: 'Nominal (No Order)',
+        m1TreeOrd: 'Ordinal (Ranked Order)',
+        m1TreeQuant: 'Numerical / Quantitative',
+        m1TreeDisc: 'Discrete (Countable)',
+        m1TreeCont: 'Continuous (Measured)',
+        m1TreeInt: 'Interval (Arbitrary Zero)',
+        m1TreeRat: 'Ratio (True Zero)',
+        m1Ch2Title: 'Frequency Tables & Visual Charts (Categorical & Numerical)',
+        m1PieH: '1. Pie Chart',
+        m1PieIdea: '<strong>Practical Application:</strong> Visualizing company checkout revenue share by payment method (Cash 50%, Credit Card 35%, E-Wallet 15%).',
+        m1BarH: '2. Bar Chart',
+        m1BarIdea: '<strong>Practical Application:</strong> Comparing open technical support tickets across branches (Cairo, Alexandria, Mansoura).',
+        m1ParetoH: '3. Pareto Diagram',
+        m1ParetoIdea: '<strong>Practical Application:</strong> Discovering that 80% of customer complaints come from just two root causes (shipping delays & app crashes).',
+        m1HistH: '4. Histogram & Class Intervals',
+        m1HistIdea: '<strong>Practical Application:</strong> Grouping ages of 10,000 app users (18 to 68) into 5 intervals of width 10 years to identify the highest-spending age bracket.',
+        m1CrossH: '5. Crosstable & Scatter Plot',
+        m1Ch3Title: 'Center, Variance, Coefficient of Variation (CV), Covariance & Correlation',
+        m1DispTableH: 'Variance & Standard Deviation Worksheet:',
+        m1CovCorrH: 'Covariance & Correlation Coefficient (r)',
+        m1CovCorrIdea: '<strong>Practical Application:</strong> Correlation bounds Covariance between −1 and +1, while <span class="mono">r = +0.88</span> between umbrellas and coffee is driven by rainy weather.',
+        m1CaseExamTitle: 'NileConnect Case Study & Module 01 Exam',
+        ctCol1: 'Statistical Tool',
+        ctCol2: 'Analytical Procedure Executed',
+        ctCol3: 'Resulting Business Decision',
+        m1ExamTag: 'Module 01 Exam (6 Applied Questions)',
+        btnSubmit: 'Grade Exam',
+        btnReset: 'Retry Exam',
+
+        /* MODULE 02 KEYS */
+        m2HeroTitle: 'Module 02: Probability Distributions & Statistical Estimation',
+        m2HeroSub: 'Clear, intuitive explanations connecting everyday examples with corporate analytics: Probability Distributions Tree (Normal, Binomial, Discrete Uniform), Standardization & Z-Score, Central Limit Theorem (CLT) & Standard Error (SE), and Point vs. Confidence Interval Estimation.',
+        m2CheatTitle: 'Module 02 — Statistical Formulas & Excel Functions',
+        m2Cheat1: 'Normal & Standardization',
+        m2Cheat2: 'Standard Error (SE)',
+        m2Cheat3: 'Confidence Interval (CI)',
+        m2Cheat4: 'Binomial & Uniform',
+        m2Ch1Title: 'Probability Distributions Tree',
+        m2DistRoot: 'Probability Distributions',
+        m2NormH: '1. Normal Distribution',
+        m2BinH: '2. Binomial Distribution',
+        m2UniH: '3. Discrete Uniform Distribution',
+        m2Ch2Title: 'Standardization & Z-Score',
+        m2ZConceptH: 'Converting N(μ, σ²) into Standard Normal N(0, 1):',
+        m2ZKid: '<strong>Simple Intuition:</strong> Suppose you scored 18/20 in Science and your sibling scored 85/100 in Math. To see who performed better relative to their own class, we convert both scores onto one universal ruler centered at zero called the <strong>Z-Score</strong>!',
+        m2ZWork: '<strong>Business Application:</strong> Comparing a sales rep in Cairo (branch mean 100K) with a rep in Aswan (branch mean 40K) to see who outperforms their regional benchmark by more standard deviations (<span class="mono">Z</span>).',
+        m2ZSimH: 'Interactive Z-Score Calculator:',
+        m2Ch3Title: 'Central Limit Theorem (CLT), Standard Error (SE) & Confidence Intervals',
+        m2CltH: '1. Central Limit Theorem (CLT)',
+        m2CltKid: '<strong>Simple Intuition:</strong> If you ask only 3 kids about their allowance, the average can be skewed; if you ask groups of 40 kids (n ≥ 30), those group averages form a Bell Curve around the true school average!',
+        m2CltWork: '<strong>Business Application:</strong> E-commerce order values are right-skewed, yet CLT allows analysts to apply normal-distribution inference to large sample averages.',
+        m2SeH: '2. Standard Error (SE)',
+        m2PtH: '3. Point Estimate vs. Confidence Interval',
+        m2PtKid: '<strong>Simple Intuition:</strong> A Point Estimate is like catching a fish with a single thin spear (one exact number), whereas a Confidence Interval is a <strong>wide fishing net</strong> (lower to upper bound) giving 95% confidence of capturing the true value!',
+        m2PropH: '4. Properties of a Good Estimator: Unbiased & Efficient',
+        m2PropD: '<strong>Unbiased:</strong> The average of sample estimates hits the true population target without systematic drift.<br><strong>Efficient:</strong> Has the smallest possible variance and Standard Error among all unbiased estimators.',
+        m2PropWork: '<strong>Practical Application:</strong> When estimating customer spending on a normal distribution, the sample mean (x̄) is more efficient (lower variance) than the median.',
+        m2CaseExamTitle: 'Delivery & Conversion Case Study & Module 02 Exam',
+        m2CtCol1: 'Module 02 Concept',
+        m2CtCol2: 'Company Application',
+        m2CtCol3: 'Resulting Business Decision',
+        m2ExamTag: 'Module 02 Exam (6 Applied Questions)',
+        footerTxt: 'Data Analytics Notes — Statistics • Excel • SQL • Data Cleaning'
+      }
+    };
+
+    /* =========================================
+       MODULE 01 LOGIC (TREE, DISPERSION, CASE, EXAM)
+    ========================================= */
+    const treeNodes = {
+      root: {
+        ar: { title: 'أنواع البيانات ومستويات القياس', desc: 'تنقسم إلى فئوية (Nominal, Ordinal) ورقمية (Discrete, Continuous بمستويي Interval و Ratio).', idea: 'تطبيق عملي: تحديد نوع كل عمود في قاعدة البيانات قبل اختيار المعادلة والرسم البياني.' },
+        en: { title: 'Types of Data & Measurement Levels', desc: 'Divided into Categorical (Nominal, Ordinal) and Numerical (Discrete, Continuous across Interval & Ratio scales).', idea: 'Practical Application: Classifying every database column before selecting charts or formulas.' },
+        excel: '=COUNTA(A2:A100)'
+      },
+      qual: {
+        ar: { title: 'البيانات الفئوية / الوصفية (Categorical)', desc: 'تُعبّر عن صفات أو تصنيفات غير رقمية (Nominal و Ordinal).', idea: 'تطبيق عملي: تصنيف تذاكر الدعم الفني حسب القسم وحساب نسبة كل قسم.' },
+        en: { title: 'Categorical / Qualitative Data', desc: 'Non-numeric categories and labels (Nominal & Ordinal).', idea: 'Practical Application: Classifying support tickets by department to allocate staffing.' },
+        excel: '=COUNTIF(A2:A100, "Billing")'
+      },
+      quant: {
+        ar: { title: 'البيانات الرقمية / الكمية (Numerical)', desc: 'أرقام حقيقية قابلة للجمع وحساب المتوسط والتشتت (Discrete & Continuous).', idea: 'تطبيق عملي: تحليل قيمة الفاتورة الشهرية ومدة المكالمة بالثواني.' },
+        en: { title: 'Numerical / Quantitative Data', desc: 'True numbers supporting arithmetic operations (Discrete & Continuous).', idea: 'Practical Application: Analyzing monthly invoice amounts and call durations.' },
+        excel: '=AVERAGE(B2:B100) | =STDEV.S(B2:B100)'
+      },
+      nominal: {
+        ar: { title: 'المستوى الاسمي (Nominal Level) — تصنيف بدون ترتيب', desc: 'أسماء وفئات مستقلة لا يوجد بينها ترتيب رياضي.', idea: 'تطبيق عملي: نوع باقة العميل، المحافظة، أو طريقة الدفع.' },
+        en: { title: 'Nominal Level — Categories Without Order', desc: 'Labels and groups with no mathematical ranking.', idea: 'Practical Application: Customer city, payment method, or plan name.' },
+        excel: '=COUNTIF(A2:A50, "Alexandria")'
+      },
+      ordinal: {
+        ar: { title: 'المستوى الترتيبي (Ordinal Level) — تصنيف له ترتيب منطقي', desc: 'فئات يمكن ترتيبها تصاعدياً أو تنازلياً بمسافات غير متساوية.', idea: 'تطبيق عملي: استبيان رضا العملاء (غير راضٍ، محايد، راضٍ، راضٍ جداً).' },
+        en: { title: 'Ordinal Level — Ranked Categories', desc: 'Categories with meaningful rank order but unequal intervals.', idea: 'Practical Application: Customer satisfaction ratings (Poor, Fair, Good, Excellent).' },
+        excel: '=MEDIAN(Rank_Scores)'
+      },
+      discrete: {
+        ar: { title: 'البيانات الرقمية المنفصلة (Discrete)', desc: 'أعداد صحيحة ناتجة عن العدّ بالواحدة ولا تقبل الكسور.', idea: 'تطبيق عملي: عدد الشكاوى المقدمة من العميل أو عدد الأجهزة المبيعة.' },
+        en: { title: 'Discrete Numerical Data', desc: 'Whole integers resulting from counting items.', idea: 'Practical Application: Number of customer complaints or units sold per order.' },
+        excel: '=SUM(C2:C50) | =COUNT(C2:C50)'
+      },
+      continuous: {
+        ar: { title: 'البيانات الرقمية المتصلة (Continuous)', desc: 'قياسات تقبل الكسور العشرية إلى ما لا نهاية.', idea: 'تطبيق عملي: زمن انتظار العميل بالدقائق والثواني (4.35 دقيقة).' },
+        en: { title: 'Continuous Numerical Data', desc: 'Measurements taking any decimal value on a continuous scale.', idea: 'Practical Application: Call wait duration (4.35 mins) or package weight.' },
+        excel: '=AVERAGE(D2:D50) | =STDEV.S(D2:D50)'
+      },
+      interval: {
+        ar: { title: 'المستوى الفتري (Interval Scale) — صفر اعتباري', desc: 'الفروق متساوية لكن الصفر لا يعني انعدام الصفة.', idea: 'تطبيق عملي: درجات الحرارة المئوية في مخازن الأدوية أو مؤشر NPS.' },
+        en: { title: 'Interval Scale — Arbitrary Zero', desc: 'Equal intervals, but zero does not represent total absence.', idea: 'Practical Application: Cold-chain warehouse temperature in Celsius or NPS.' },
+        excel: '=AVERAGE(E2:E50) | =STDEV.S(E2:E50)'
+      },
+      ratio: {
+        ar: { title: 'المستوى النسبي (Ratio Scale) — صفر مطلق حقيقي', desc: 'الصفر يعني انعدام الكمية تماماً، فتسمح بكل النسب والعمليات.', idea: 'تطبيق عملي: الإيرادات بالجنيه وتكلفة الاستحواذ على العميل.' },
+        en: { title: 'Ratio Scale — True Absolute Zero', desc: 'Zero means complete absence, enabling ratios and CV.', idea: 'Practical Application: Revenue in EGP and Customer Acquisition Cost.' },
+        excel: '=STDEV.S(F2:F50)/AVERAGE(F2:F50)'
+      }
+    };
+
+    function selectTreeNode(key) {
+      currentTreeKey = key;
+      const info = treeNodes[key];
+      document.getElementById('treeTitle').textContent = info[currentLang].title;
+      document.getElementById('treeDesc').textContent = info[currentLang].desc;
+      document.getElementById('treePractical').innerHTML = `<strong>${info[currentLang].idea.split(':')[0]}:</strong>${info[currentLang].idea.split(':').slice(1).join(':')}`;
+      document.getElementById('treeExcel').textContent = info.excel;
+
+      document.querySelectorAll('.t-leaf').forEach(el => {
+        el.classList.remove('active');
+        el.setAttribute('aria-pressed', 'false');
+      });
+      const leaf = document.getElementById('leaf-' + key);
+      if (leaf) {
+        leaf.classList.add('active');
+        leaf.setAttribute('aria-pressed', 'true');
+      }
+    }
+
+    const dispDatasets = { tight: [8, 9, 10, 11, 12], spread: [2, 5, 10, 15, 18] };
+
+    function renderDispersionLab(mode) {
+      currentDispMode = mode;
+      const btnTight = document.getElementById('btnTightData');
+      const btnSpread = document.getElementById('btnSpreadData');
+      btnTight.classList.toggle('active', mode === 'tight');
+      btnTight.setAttribute('aria-pressed', mode === 'tight' ? 'true' : 'false');
+      btnSpread.classList.toggle('active', mode === 'spread');
+      btnSpread.setAttribute('aria-pressed', mode === 'spread' ? 'true' : 'false');
+
+      const arr = dispDatasets[mode];
+      const n = arr.length;
+      const mean = arr.reduce((a, b) => a + b, 0) / n;
+      const headers = (currentLang === 'ar')
+        ? ['القيمة (xᵢ)', 'المتوسط (x̄)', 'الفرق (xᵢ - x̄)', 'مربع الفرق (xᵢ - x̄)²']
+        : ['Value (xᵢ)', 'Mean (x̄)', 'Diff (xᵢ - x̄)', 'Squared (xᵢ - x̄)²'];
+
+      let rowsHtml = `<thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>`;
+      let sumSq = 0;
+      arr.forEach(x => {
+        const diff = x - mean;
+        const sq = diff * diff;
+        sumSq += sq;
+        const signed = diff > 0 ? '+' + diff : (diff < 0 ? '-' + Math.abs(diff) : '0');
+        rowsHtml += `<tr><td class="num-cell">${x}</td><td class="num-cell">${mean}</td><td class="num-cell">${signed}</td><td class="num-cell" style="color:#6D28D9;">${sq}</td></tr>`;
+      });
+      const totalLbl = (currentLang === 'ar') ? 'المجموع ∑(xᵢ - x̄)²' : 'Sum ∑(xᵢ - x̄)²';
+      rowsHtml += `<tr class="total-row"><td colspan="3" style="text-align:center;">${totalLbl}</td><td class="num-cell" style="color:#6D28D9;">${sumSq}</td></tr></tbody>`;
+      document.getElementById('dispTable').innerHTML = rowsHtml;
+
+      const s2 = sumSq / (n - 1);
+      const s = Math.sqrt(s2);
+      const cv = (s / mean) * 100;
+      document.getElementById('varSampleOut').textContent = s2.toFixed(2);
+      document.getElementById('stdSampleOut').textContent = s.toFixed(2);
+      document.getElementById('cvOut').textContent = cv.toFixed(1) + '%';
+    }
+
+    const m1CaseData = [
+      {
+        ar: { tool: 'Population vs Sample', action: 'سحب عينة طبقية من 2,000 مكالمة من أصل 500,000 مكالمة.', decision: 'توفير 95% من وقت التدقيق مع تمثيل دقيق لكل المحافظات.' },
+        en: { tool: 'Population vs Sample', action: 'Drew a stratified sample of 2,000 calls out of 500,000.', decision: 'Saved 95% of QA audit time while representing all regions.' }
+      },
+      {
+        ar: { tool: 'Pareto Diagram (80/20)', action: 'اكتشاف أن 82% من الشكاوى سببها تأخر تفعيل الراوتر وأخطاء الفاتورة.', decision: 'تركيز ميزانية التطوير لحل السببين الرئيسيين أولاً.' },
+        en: { tool: 'Pareto Diagram (80/20)', action: 'Found 82% of complaints stem from router activation delay & billing errors.', decision: 'Focused engineering budget on fixing the top two root causes.' }
+      },
+      {
+        ar: { tool: 'Std Dev & CV', action: 'مقارنة فرع A (CV = 14%) بفرع B (CV = 46%) في زمن حل الشكوى.', decision: 'إعادة تدريب موظفي فرع B لتوحيد جودة الخدمة.' },
+        en: { tool: 'Std Dev & CV', action: 'Compared Branch A (CV = 14%) vs Branch B (CV = 46%) resolution times.', decision: 'Retrained Branch B agents to reduce service volatility.' }
+      },
+      {
+        ar: { tool: 'Correlation (r = −0.84)', action: 'إثبات العلاقة العكسية القوية بين وقت الانتظار ورضا العميل.', decision: 'تفعيل معاودة الاتصال التلقائي بعد دقيقتين، مما خفّض الإلغاء 18%.' },
+        en: { tool: 'Correlation (r = −0.84)', action: 'Proved strong inverse link between hold time and CSAT.', decision: 'Deployed automated callback after 2 mins, cutting churn by 18%.' }
+      }
+    ];
+
+    /* =========================================
+       MODULE 02 LOGIC (DISTRIBUTIONS, Z, SE, CASE)
+    ========================================= */
+    const distDetails = {
+      normal: {
+        ar: {
+          title: '1. التوزيع الطبيعي (Normal / Gaussian Distribution • Bell Curve)',
+          kid: '<strong>شرح مبسط:</strong> شكل الجرس! معظم الناس في النص (طول متوسط، درجات متوسطة)، وقليل جداً هم اللي طوال أوي أو قصيرين أوي على الأطراف.',
+          work: '<strong>تطبيق في الشركات:</strong> أزمنة توصيل الطلبات، أوزان المنتجات في المصانع، ودرجات تقييم الموظفين غالباً ما تتبع التوزيع الطبيعي <span class="mono">N(μ, σ²)</span>.',
+          excel: '=NORM.DIST(x, mean, standard_dev, TRUE)'
+        },
+        en: {
+          title: '1. Normal / Gaussian Distribution (Bell Curve)',
+          kid: '<strong>Simple Intuition:</strong> Shaped like a bell! Most observations cluster near the middle average, while very few fall at the extreme low or high tails.',
+          work: '<strong>Business Application:</strong> Order delivery times, manufactured product weights, and employee QA scores typically follow <span class="mono">N(μ, σ²)</span>.',
+          excel: '=NORM.DIST(x, mean, standard_dev, TRUE)'
+        }
+      },
+      binomial: {
+        ar: {
+          title: '2. توزيع ذي الحدين (Binomial Distribution — خانتين: نجاح أو فشل)',
+          kid: '<strong>شرح مبسط:</strong> أي تجربة ليها نتيجتين بس (يا آه يا لأ): رمي العملة (ملك أو كتابة)، أو شوطة جزاء (جول أو ضاعت) لما تكررها 10 مرات.',
+          work: '<strong>تطبيق في الشركات:</strong> حساب احتمال أن يشتري 15 عميلاً من أصل 100 زائر دخلوا الموقع (شراء / عدم شراء)، أو نسبة الرد على حملة إعلانية.',
+          excel: '=BINOM.DIST(number_s, trials, probability_s, FALSE)'
+        },
+        en: {
+          title: '2. Binomial Distribution (Two Outcomes: Success / Failure)',
+          kid: '<strong>Simple Intuition:</strong> Any experiment with exactly two outcomes (Yes/No): flipping a coin (Heads/Tails) or taking 10 penalty kicks (Goal/Miss).',
+          work: '<strong>Business Application:</strong> Modeling how many of 100 website visitors convert into buyers (Purchase vs. Bounce) or click an email campaign.',
+          excel: '=BINOM.DIST(number_s, trials, probability_s, FALSE)'
+        }
+      },
+      uniform: {
+        ar: {
+          title: '3. التوزيع المنتظم المتقطع (Discrete Uniform Distribution — فرص متساوية)',
+          kid: '<strong>شرح مبسط:</strong> حجر النرد (الزهر) من 1 لـ 6! كل رقم ليه نفس الفرصة بالظبط (<span class="mono">1/6</span>)، مفيش رقم مفضل عن التاني فالأعمدة كلها قد بعض.',
+          work: '<strong>تطبيق في الشركات:</strong> أنظمة التوزيع العشوائي العادل (Round-Robin) لتوزيع المكالمات أو العملاء الجدد بالتساوي على موظفي المبيعات.',
+          excel: '=RANDBETWEEN(1, 6)'
+        },
+        en: {
+          title: '3. Discrete Uniform Distribution (Equal Probability)',
+          kid: '<strong>Simple Intuition:</strong> Rolling a fair 6-sided die! Every number from 1 to 6 has the exact same chance (<span class="mono">1/6</span>), forming flat equal bars.',
+          work: '<strong>Business Application:</strong> Fair random assignment (A/B test traffic splitting or distributing incoming sales leads equally across agents).',
+          excel: '=RANDBETWEEN(1, 6)'
+        }
+      }
+    };
+
+    function selectDist(key) {
+      currentDistKey = key;
+      const d = distDetails[key][currentLang];
+      document.getElementById('distTitle').textContent = d.title;
+      document.getElementById('distKid').innerHTML = d.kid;
+      document.getElementById('distWork').innerHTML = d.work;
+      document.getElementById('distExcel').textContent = d.excel;
+
+      ['normal', 'binomial', 'uniform'].forEach(k => {
+        const card = document.getElementById('dist-card-' + k);
+        card.classList.toggle('active', k === key);
+        card.setAttribute('aria-pressed', k === key ? 'true' : 'false');
+      });
+    }
+
+    function updateZScore() {
+      const x = parseFloat(document.getElementById('zXSlider').value);
+      const mu = parseFloat(document.getElementById('zMuSlider').value);
+      const sig = parseFloat(document.getElementById('zSigSlider').value);
+      document.getElementById('zXOut').textContent = x;
+      document.getElementById('zMuOut').textContent = mu;
+      document.getElementById('zSigOut').textContent = sig;
+
+      const z = (x - mu) / sig;
+      const sign = z > 0 ? '+' : (z < 0 ? '−' : '');
+      const valEl = document.getElementById('zResultVal');
+      valEl.textContent = `Z = ${sign}${Math.abs(z).toFixed(2)}`;
+      valEl.style.color = Math.abs(z) > 2 ? '#B91C1C' : '#0F766E';
+
+      if (currentLang === 'ar') {
+        document.getElementById('zInterpret').textContent =
+          Math.abs(z) > 2 ? 'قيمة شاذة/استثنائية (تبعد أكثر من انحرافين معياريين عن المتوسط).' :
+          z === 0 ? 'تقع على المتوسط تماماً.' :
+          z > 0 ? `أعلى من المتوسط بمقدار ${z.toFixed(2)} انحراف معياري.` :
+          `أقل من المتوسط بمقدار ${Math.abs(z).toFixed(2)} انحراف معياري.`;
+      } else {
+        document.getElementById('zInterpret').textContent =
+          Math.abs(z) > 2 ? 'Unusual / Outlier (more than 2 standard deviations from the mean).' :
+          z === 0 ? 'Exactly at the group mean.' :
+          z > 0 ? `${z.toFixed(2)} standard deviations above the mean.` :
+          `${Math.abs(z).toFixed(2)} standard deviations below the mean.`;
+      }
+    }
+
+    function updateSE() {
+      const n = parseFloat(document.getElementById('seSlider').value);
+      document.getElementById('seNVal').textContent = `n = ${n}`;
+      document.getElementById('seResult').textContent = (20 / Math.sqrt(n)).toFixed(2);
+    }
+
+    const m2CaseData = [
+      {
+        ar: { tool: 'Normal Distribution N(μ, σ²)', app: 'زمن التوصيل يتبع توزيعاً طبيعياً بمتوسط μ = 45 دقيقة وانحراف σ = 5 دقائق.', dec: 'تحديد وعد التوصيل بـ 50 دقيقة (μ + 1σ) لتغطية 84% من الطلبات في الموعد.' },
+        en: { tool: 'Normal Distribution N(μ, σ²)', app: 'Delivery times follow Normal N(45, 5²).', dec: 'Set delivery SLA at 50 mins (μ + 1σ) to cover 84% of orders.' }
+      },
+      {
+        ar: { tool: 'Standardization & Z-Score', app: 'حساب Z = (58 − 45) / 5 = +2.60 لطلب متأخر.', dec: 'إطلاق تنبيه تلقائي للعمليات عند تجاوز Z > +2.0.' },
+        en: { tool: 'Standardization & Z-Score', app: 'Computed Z = (58 − 45) / 5 = +2.60 for a delayed order.', dec: 'Triggered automated ops alert whenever Z > +2.0.' }
+      },
+      {
+        ar: { tool: 'CLT & Standard Error', app: 'سحب عينة n = 100 طلب فخفض الخطأ المعياري إلى SE = 5 / √100 = 0.50 دقيقة.', dec: 'الاعتماد على عينة أسبوعية من 100 طلب لمراقبة الجودة بدقة.' },
+        en: { tool: 'CLT & Standard Error', app: 'Sampling n = 100 orders reduced SE to 5 / √100 = 0.50 mins.', dec: 'Adopted 100-order weekly QA sample instead of full manual review.' }
+      },
+      {
+        ar: { tool: '95% Confidence Interval', app: 'حساب فترة الثقة: 45 ± 1.96(0.50) = [44.02 , 45.98] دقيقة.', dec: 'إبلاغ الإدارة بثقة 95% أن متوسط التوصيل الحقيقي بين 44 و 46 دقيقة.' },
+        en: { tool: '95% Confidence Interval', app: 'Computed 95% CI: 45 ± 1.96(0.50) = [44.02 , 45.98] mins.', dec: 'Reported with 95% confidence that true mean delivery lies in [44.02, 45.98].' }
+      }
+    ];
+
+    function renderCaseTables() {
+      const t1 = document.getElementById('m1BusinessCaseRows');
+      t1.innerHTML = '';
+      m1CaseData.forEach(r => {
+        const c = r[currentLang];
+        t1.innerHTML += `<tr><td style="font-weight:800; color:#0F172A;">${c.tool}</td><td style="color:#334155;">${c.action}</td><td style="color:#14532D; background:#F0FDF4; font-weight:700;">${c.decision}</td></tr>`;
+      });
+
+      const t2 = document.getElementById('m2BusinessCaseRows');
+      t2.innerHTML = '';
+      m2CaseData.forEach(r => {
+        const c = r[currentLang];
+        t2.innerHTML += `<tr><td style="font-weight:800; color:#0F172A;">${c.tool}</td><td style="color:#334155;">${c.app}</td><td style="color:#14532D; background:#F0FDF4; font-weight:700;">${c.dec}</td></tr>`;
+      });
+    }
+
+    /* =========================================
+       EXAMS FOR MODULE 01 & MODULE 02
+    ========================================= */
+    const examsStore = {
+      m1: {
+        submitted: false,
+        answers: new Array(6).fill(null),
+        questions: [
+          {
+            ar: { q: '1. لحساب عرض الفئة (Interval Width) في المدرج التكراري نستخدم:', opts: ['(L − S) ÷ k', 'L + S', 'f ÷ ∑f', 's ÷ x̄'], why: 'عرض الفئة يساوي المدى مقسوماً على عدد الفئات المرغوب.' },
+            en: { q: '1. To compute Interval Width for a Histogram, we use:', opts: ['(L − S) / k', 'L + S', 'f / ∑f', 's / x̄'], why: 'Interval Width = (Largest − Smallest) / k.' },
+            ans: 0
+          },
+          {
+            ar: { q: '2. أي مخطط يطبق قاعدة 80/20 بترتيب الأسباب تنازلياً؟', opts: ['Pie Chart', 'Pareto Diagram', 'Scatter Plot', 'Histogram'], why: 'مخطط باريتو يرتب المشاكل تنازلياً مع خط النسبة التراكمية.' },
+            en: { q: '2. Which chart applies the 80/20 rule by ranking causes descending?', opts: ['Pie Chart', 'Pareto Diagram', 'Scatter Plot', 'Histogram'], why: 'Pareto Diagram ranks causes descending with a cumulative line.' },
+            ans: 1
+          },
+          {
+            ar: { q: '3. لدراسة العلاقة بين متغيرين فئويين (مثل المدينة والباقة) نستخدم:', opts: ['Crosstable', 'Scatter Plot', 'Histogram', 'CORREL'], why: 'الجدول المتقاطع (Crosstable) مصمم للمتغيرات الفئوية.' },
+            en: { q: '3. To analyze two Categorical variables (City & Plan), we use:', opts: ['Crosstable', 'Scatter Plot', 'Histogram', 'CORREL'], why: 'Crosstable summarizes joint frequencies of categorical variables.' },
+            ans: 0
+          },
+          {
+            ar: { q: '4. ما المقياس الذي يقارن التشتت النسبي بين مجموعتين مختلفتين في الوحدة أو الحجم؟', opts: ['Coefficient of Variation (CV)', 'Variance', 'Median', 'Mode'], why: 'CV = (s / x̄) × 100 يعطي نسبة مئوية مجردة من الوحدات.' },
+            en: { q: '4. Which metric compares relative spread between two datasets of different scales?', opts: ['Coefficient of Variation (CV)', 'Variance', 'Median', 'Mode'], why: 'CV = (s / x̄) × 100 expresses spread as a unitless percentage.' },
+            ans: 0
+          },
+          {
+            ar: { q: '5. معامل الارتباط (r) يحل مشكلة التغاير (Covariance) عبر حصر النتيجة بين:', opts: ['−1 و +1', '0 و 100', '−∞ و +∞', '0 و 1'], why: 'r = sₓᵧ / (sₓ · sᵧ) يحصر القيمة دائماً بين −1 و +1.' },
+            en: { q: '5. Correlation (r) fixes Covariance’s scale issue by bounding values between:', opts: ['−1 and +1', '0 and 100', '−∞ and +∞', '0 and 1'], why: 'r = sₓᵧ / (sₓ · sᵧ) is strictly bounded between −1 and +1.' },
+            ans: 0
+          },
+          {
+            ar: { q: '6. عندما يكون المتوسط أكبر من الوسيط (Mean > Median) يكون التوزيع:', opts: ['Right-Skewed (ملتوي لليمين)', 'Left-Skewed', 'Symmetric', 'Uniform'], why: 'القيم المتطرفة المرتفعة تسحب المتوسط ناحية اليمين.' },
+            en: { q: '6. When Mean > Median, the distribution is:', opts: ['Right-Skewed', 'Left-Skewed', 'Symmetric', 'Uniform'], why: 'High outliers pull the Mean to the right above the Median.' },
+            ans: 0
+          }
+        ]
+      },
+      m2: {
+        submitted: false,
+        answers: new Array(6).fill(null),
+        questions: [
+          {
+            ar: { q: '1. أي توزيع احتمالي يأخذ شكل الجرس المتماثل N(μ, σ²)؟', opts: ['Normal Distribution', 'Binomial Distribution', 'Discrete Uniform', 'Pareto'], why: 'التوزيع الطبيعي (Gaussian) يأخذ شكل الجرس المتماثل.' },
+            en: { q: '1. Which probability distribution forms a symmetric Bell Curve N(μ, σ²)?', opts: ['Normal Distribution', 'Binomial Distribution', 'Discrete Uniform', 'Pareto'], why: 'Normal (Gaussian) distribution is a symmetric bell curve.' },
+            ans: 0
+          },
+          {
+            ar: { q: '2. عند رمي حجر نرد عادل من 1 إلى 6 (احتمال متساوٍ 1/6)، فهذا مثال على:', opts: ['Discrete Uniform Distribution', 'Normal Distribution', 'Binomial Distribution', 'Right Skew'], why: 'تساوي احتمالات جميع النتائج هو تعريف التوزيع المنتظم.' },
+            en: { q: '2. Rolling a fair 6-sided die with equal probability (1/6) follows a:', opts: ['Discrete Uniform Distribution', 'Normal Distribution', 'Binomial Distribution', 'Right Skew'], why: 'Equal probability across discrete outcomes defines Discrete Uniform.' },
+            ans: 0
+          },
+          {
+            ar: { q: '3. عملية التوحيد القياسي (Standardization) تحول N(μ, σ²) إلى:', opts: ['N(0, 1)', 'N(1, 0)', 'N(100, 10)', 'Uniform'], why: 'Z = (x − μ) / σ يجعل المتوسط 0 والانحراف المعياري 1.' },
+            en: { q: '3. Standardization transforms N(μ, σ²) into:', opts: ['N(0, 1)', 'N(1, 0)', 'N(100, 10)', 'Uniform'], why: 'Z = (x − μ) / σ standardizes to mean 0 and std dev 1.' },
+            ans: 0
+          },
+          {
+            ar: { q: '4. إذا كان μ = 70 و σ = 10 وحصل طالب على x = 85، فكم تساوي Z-Score؟', opts: ['+1.5', '−1.5', '+15', '+0.5'], why: 'Z = (85 − 70) / 10 = +1.5.' },
+            en: { q: '4. If μ = 70, σ = 10, and x = 85, what is the Z-Score?', opts: ['+1.5', '−1.5', '+15', '+0.5'], why: 'Z = (85 − 70) / 10 = +1.5.' },
+            ans: 0
+          },
+          {
+            ar: { q: '5. ماذا يحدث للخطأ المعياري (SE = s / √n) عند زيادة حجم العينة (n)؟', opts: ['يقل الخطأ المعياري وتزداد الدقة', 'يزداد الخطأ المعياري', 'لا يتغير', 'يصبح سالباً'], why: 'زيادة √n في المقام تقلل الخطأ المعياري.' },
+            en: { q: '5. What happens to Standard Error (SE = s / √n) as sample size (n) increases?', opts: ['SE decreases and precision improves', 'SE increases', 'Unchanged', 'Becomes negative'], why: 'Larger √n in the denominator reduces SE.' },
+            ans: 0
+          },
+          {
+            ar: { q: '6. المقدِّر الإحصائي الكفء (Efficient) هو المقدِّر غير المتحيز الذي يمتلك:', opts: ['أقل تباين (Variance) ممكن', 'أكبر تباين ممكن', 'عينة حجمها 2', 'المنوال فقط'], why: 'الكفاءة تعني أقل تباين وتشتت حول معلمة المجتمع.' },
+            en: { q: '6. An unbiased estimator is "Efficient" when it has:', opts: ['The smallest possible variance', 'The largest variance', 'n = 2', 'Only the Mode'], why: 'Efficiency means minimum variance around the true parameter.' },
+            ans: 0
+          }
+        ]
+      }
+    };
+
+    function renderExam(modKey) {
+      const ex = examsStore[modKey];
+      const container = document.getElementById(modKey + 'ExamContainer');
+      container.innerHTML = '';
+      ex.questions.forEach((item, qi) => {
+        const c = item[currentLang];
+        let optsHtml = '';
+        c.opts.forEach((opt, oi) => {
+          const isSel = ex.answers[qi] === oi && !ex.submitted;
+          optsHtml += `<button type="button" class="ex-opt ${isSel ? 'selected' : ''}" aria-pressed="${isSel ? 'true' : 'false'}" data-mod="${modKey}" data-q="${qi}" data-o="${oi}" onclick="pickExamOpt('${modKey}', ${qi}, ${oi}, this)"><span>${opt}</span></button>`;
+        });
+        container.innerHTML += `
+          <div class="exam-q-block">
+            <div class="font-extrabold text-[#0F172A] text-[0.95rem] leading-snug">${c.q}</div>
+            <div class="exam-opts-grid">${optsHtml}</div>
+            <div id="${modKey}-fb-${qi}" class="hidden mt-3 px-3 py-2 rounded-lg text-[0.86rem] font-bold flex items-start gap-2"></div>
+          </div>
+        `;
+      });
+      const count = ex.answers.filter(x => x !== null).length;
+      document.getElementById(modKey + 'ExamCounter').textContent = (currentLang === 'ar')
+        ? `تمت الإجابة: ${count} / ${ex.questions.length}`
+        : `Answered: ${count} / ${ex.questions.length}`;
+    }
+
+    function pickExamOpt(modKey, qi, oi, btn) {
+      const ex = examsStore[modKey];
+      if (ex.submitted) return;
+      ex.answers[qi] = oi;
+      document.querySelectorAll(`.ex-opt[data-mod="${modKey}"][data-q="${qi}"]`).forEach(b => {
+        b.classList.remove('selected');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      btn.classList.add('selected');
+      btn.setAttribute('aria-pressed', 'true');
+      const count = ex.answers.filter(x => x !== null).length;
+      document.getElementById(modKey + 'ExamCounter').textContent = (currentLang === 'ar')
+        ? `تمت الإجابة: ${count} / ${ex.questions.length}`
+        : `Answered: ${count} / ${ex.questions.length}`;
+    }
+
+    function submitExam(modKey, silent = false) {
+      const ex = examsStore[modKey];
+      ex.submitted = true;
+      let score = 0;
+      ex.questions.forEach((item, qi) => {
+        const c = item[currentLang];
+        const btns = document.querySelectorAll(`.ex-opt[data-mod="${modKey}"][data-q="${qi}"]`);
+        const fb = document.getElementById(`${modKey}-fb-${qi}`);
+        btns.forEach((b, oi) => {
+          b.disabled = true;
+          b.classList.remove('selected');
+          if (oi === item.ans) b.classList.add('correct');
+          else if (oi === ex.answers[qi]) b.classList.add('wrong');
+        });
+        fb.classList.remove('hidden');
+        if (ex.answers[qi] === item.ans) {
+          score++;
+          fb.style.color = '#065F46';
+          fb.style.backgroundColor = '#ECFDF5';
+          fb.style.border = '1px solid #A7F3D0';
+          fb.innerHTML = `${SVG_CHECK_CIRCLE}<span>${(currentLang === 'ar' ? 'إجابة صحيحة — ' : 'Correct — ') + c.why}</span>`;
+        } else {
+          fb.style.color = '#9F1239';
+          fb.style.backgroundColor = '#FFF1F2';
+          fb.style.border = '1px solid #FECDD3';
+          fb.innerHTML = `${SVG_X_CIRCLE}<span>${(currentLang === 'ar' ? 'إجابة غير صحيحة — ' : 'Incorrect — ') + c.why}</span>`;
+        }
+      });
+
+      const banner = document.getElementById(modKey + 'ExamBanner');
+      banner.classList.remove('hidden');
+      banner.style.display = 'block';
+      document.getElementById(modKey + 'ExamScore').textContent = `${score} / ${ex.questions.length}`;
+      document.getElementById(modKey + 'ExamMsg').textContent = (currentLang === 'ar')
+        ? (score >= 5 ? 'ممتاز! أتقنت مفاهيم هذه الوحدة بالكامل.' : 'راجع الشرح بالأعلى ثم أعد المحاولة.')
+        : (score >= 5 ? 'Excellent! You mastered this module.' : 'Review the explanations above and retry.');
+
+      if (!silent) {
+        const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        banner.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+      }
+    }
+
+    function resetExam(modKey) {
+      const ex = examsStore[modKey];
+      ex.submitted = false;
+      for (let i = 0; i < ex.answers.length; i++) ex.answers[i] = null;
+      const banner = document.getElementById(modKey + 'ExamBanner');
+      banner.classList.add('hidden');
+      banner.style.display = 'none';
+      renderExam(modKey);
+    }
+
+    /* =========================================
+       LANGUAGE & THEME SWITCHERS
+    ========================================= */
+    function toggleLanguage() {
+      currentLang = (currentLang === 'ar') ? 'en' : 'ar';
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = (currentLang === 'ar') ? 'rtl' : 'ltr';
+      document.getElementById('langLabel').textContent = (currentLang === 'ar') ? 'English' : 'العربية';
+
+      const dict = i18n[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.innerHTML = dict[key];
+      });
+
+      renderDirectoryCards();
+      selectTreeNode(currentTreeKey);
+      renderDispersionLab(currentDispMode);
+      selectDist(currentDistKey);
+      updateZScore();
+      updateSE();
+      renderCaseTables();
+      renderExam('m1');
+      renderExam('m2');
+      if (examsStore.m1.submitted) submitExam('m1', true);
+      if (examsStore.m2.submitted) submitExam('m2', true);
+    }
+
+    function toggleEyeCare() {
+      document.body.classList.toggle('day-paper-mode');
+      const isPaper = document.body.classList.contains('day-paper-mode');
+      document.getElementById('eyeLabel').textContent = isPaper ? 'Warm Paper' : 'Eye-Care Mode';
+      const btn = document.getElementById('eyeCareBtn');
+      if (btn) btn.setAttribute('aria-pressed', isPaper ? 'true' : 'false');
+    }
+
+    // Initial Load: Opens cleanly on the Directory View
+    openTrackDirectory('statistics');
+    selectTreeNode('nominal');
+    renderDispersionLab('tight');
+    selectDist('normal');
+    updateZScore();
+    updateSE();
+    renderCaseTables();
+    renderExam('m1');
+    renderExam('m2');
+  </script>
+</body>
+</html>

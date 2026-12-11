@@ -6,7 +6,11 @@ HASHNODE_BLOG.md
 Thumbs.db
 Desktop.ini
 
-# Editor and temporary files
+# Editor and temporary artifacts
 .vscode/
 *.swp
 *.tmp
+*.bak
+*.log
+__pycache__/
+design-system/

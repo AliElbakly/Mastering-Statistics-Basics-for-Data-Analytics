@@ -3,21 +3,48 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Basics of Statistics — Bilingual Interactive Notes</title>
-  <meta http-equiv="refresh" content="0; url=./Data_Analytics_Notes_Bilingual.html">
-  <link rel="canonical" href="./Data_Analytics_Notes_Bilingual.html">
+  <title>Data Analytics Notes Platform — Interactive Bilingual Study Hub</title>
+  <meta http-equiv="refresh" content="0; url=./Data_Analytics_Notes_Platform%20-%20Updated.html">
+  <link rel="canonical" href="./Data_Analytics_Notes_Platform%20-%20Updated.html">
   <script>
-    window.location.replace('./Data_Analytics_Notes_Bilingual.html');
+    window.location.replace('./Data_Analytics_Notes_Platform%20-%20Updated.html');
   </script>
   <style>
     :root {
-      --bg: #18232C;
-      --surface: #202E3A;
-      --border: rgba(69, 184, 161, 0.28);
-      --accent: #45B8A1;
-      --accent-hover: #56CBB4;
-      --text: #EEF4F6;
-      --muted: #A9BDC7;
+      color-scheme: dark light;
+      --bg: #0B131B;
+      --surface: #13202C;
+      --surface-hover: #1A2B3B;
+      --border: rgba(45, 212, 191, 0.24);
+      --primary: #0D9488;
+      --cta-bg: #2DD4BF;
+      --cta-hover: #5EEAD4;
+      --cta-ink: #0F172A;
+      --text: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --muted: #94A3B8;
+      --focus-ring: #2DD4BF;
+      --badge-bg: rgba(13, 148, 136, 0.16);
+      --badge-text: #2DD4BF;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #F3EEE2;
+        --surface: #FFFFFF;
+        --surface-hover: #FFFDF8;
+        --border: rgba(15, 118, 110, 0.22);
+        --primary: #0F766E;
+        --cta-bg: #0F766E;
+        --cta-hover: #115E59;
+        --cta-ink: #FFFFFF;
+        --text: #0F172A;
+        --text-secondary: #334155;
+        --muted: #475569;
+        --focus-ring: #0F766E;
+        --badge-bg: rgba(15, 118, 110, 0.10);
+        --badge-text: #0F766E;
+      }
     }
 
     * {
@@ -32,63 +59,112 @@
       padding: 1.5rem;
       background-color: var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       line-height: 1.6;
     }
 
     main {
       width: 100%;
-      max-width: 30rem;
-      padding: 2rem;
+      max-width: 31rem;
+      padding: 2.25rem 2rem;
       background-color: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 0.75rem;
+      border-radius: 1rem;
       text-align: center;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.30);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.3rem 0.75rem;
+      margin-bottom: 1rem;
+      border-radius: 9999px;
+      background-color: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
     }
 
     h1 {
       margin: 0 0 0.75rem;
-      font-size: 1.35rem;
-      font-weight: 700;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
       color: var(--text);
     }
 
     p {
-      margin: 0 0 1.5rem;
-      color: var(--muted);
-      font-size: 0.975rem;
+      margin: 0 0 1.6rem;
+      color: var(--text-secondary);
+      font-size: 0.96rem;
     }
 
     a.cta {
-      display: inline-block;
-      padding: 0.75rem 1.4rem;
-      background-color: var(--accent);
-      color: #0F1820;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.8rem 1.5rem;
+      background-color: var(--cta-bg);
+      color: var(--cta-ink);
       font-weight: 700;
+      font-size: 0.95rem;
       text-decoration: none;
-      border-radius: 0.5rem;
-      transition: background-color 150ms ease, transform 150ms ease;
+      border-radius: 0.625rem;
+      transition: background-color 180ms ease, transform 180ms ease;
     }
 
-    a.cta:hover,
+    a.cta:hover {
+      background-color: var(--cta-hover);
+      transform: translateY(-1px);
+    }
+
     a.cta:focus-visible {
-      background-color: var(--accent-hover);
-      outline: 2px solid var(--text);
+      outline: 3px solid var(--focus-ring);
       outline-offset: 3px;
+    }
+
+    .hint {
+      margin: 1.25rem 0 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      a.cta {
+        transition: none;
+      }
+      a.cta:hover {
+        transform: none;
+      }
     }
   </style>
 </head>
 <body>
-  <main role="main" aria-live="polite">
-    <h1>Opening Interactive Statistics Notes&hellip;</h1>
+  <main aria-live="polite">
+    <div class="badge">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+      </svg>
+      <span>AR / EN Interactive Platform</span>
+    </div>
+    <h1>Opening Data Analytics Notes Platform&hellip;</h1>
     <p>
-      You are being redirected automatically to the bilingual study notebook.
-      If the redirect does not start, select the link below.
+      You are being redirected automatically to the bilingual interactive study hub.
+      If the redirect does not start, select the button below.
     </p>
-    <a class="cta" href="./Data_Analytics_Notes_Bilingual.html">
-      Open Data Analytics Notes (AR / EN)
+    <a class="cta" href="./Data_Analytics_Notes_Platform%20-%20Updated.html">
+      <span>Open Data Analytics Notes Platform</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 12h14"/>
+        <path d="m12 5 7 7-7 7"/>
+      </svg>
     </a>
+    <p class="hint">Dark Studio &amp; Warm Day Paper themes &middot; Arabic RTL &amp; English LTR</p>
   </main>
 </body>
 </html>
