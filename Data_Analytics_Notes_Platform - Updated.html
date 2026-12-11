@@ -3,11 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Data Analytics Notes | المنصة الكاملة لتحليل البيانات</title>
+  <title>Data Analytic Notes | دفتر ملاحظاتي في تحليل البيانات</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@nlux/themes@2.17.1/nova.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
   <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/marked@18.4.1/lib/marked.umd.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@nlux/core@2.17.1/umd/nlux-core.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -961,6 +966,521 @@
     }
 
     /* =========================================
+       AMBIENT TRACK CANVAS & BACK-TO-TOP BUTTON
+    ========================================= */
+    #ambientTrackCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 220ms ease;
+    }
+
+    body.ambient-off #ambientTrackCanvas {
+      opacity: 0;
+    }
+
+    #ambientToggleBtn.ambient-active {
+      border-color: var(--border-strong);
+      background: var(--brand-teal-soft);
+      color: var(--brand-teal);
+    }
+
+    #backToTopBtn {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 1.5rem;
+      right: auto;
+      z-index: 90;
+      width: 48px;
+      height: 48px;
+      border-radius: 9999px;
+      padding: 0;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--brand-teal);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(2, 6, 23, 0.55);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 200ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    body.day-paper-mode #backToTopBtn {
+      background: #FFFFFF;
+      border-color: rgba(15, 118, 110, 0.32);
+      color: #0F766E;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.14);
+    }
+
+    #backToTopBtn.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    #backToTopBtn.visible:hover {
+      transform: translateY(-2px);
+      background: var(--bg-surface-hover);
+      border-color: var(--brand-teal);
+      box-shadow: 0 14px 30px rgba(2, 6, 23, 0.65);
+    }
+
+    body.day-paper-mode #backToTopBtn.visible:hover {
+      background: #F0FDFA;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.18);
+    }
+
+    #backToTopBtn .btt-ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      pointer-events: none;
+    }
+
+    #backToTopBtn .btt-ring-track {
+      fill: none;
+      stroke: rgba(148, 163, 184, 0.22);
+      stroke-width: 2.5;
+    }
+
+    body.day-paper-mode #backToTopBtn .btt-ring-track {
+      stroke: rgba(15, 23, 42, 0.12);
+    }
+
+    #backToTopBtn .btt-ring-progress {
+      fill: none;
+      stroke: var(--brand-teal);
+      stroke-width: 2.75;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 80ms linear;
+    }
+
+    /* =========================================
+       FLOATING AI TUTOR CHAT WIDGET (NLUX + KATEX + MARKED)
+       Fixed Bottom-Right (zero collision with Bottom-Left Back-to-Top)
+    ========================================= */
+    #aiTutorFab {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      left: auto;
+      z-index: 120;
+      min-height: 52px;
+      padding: 0 1.2rem;
+      border-radius: 9999px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--brand-cta-bg);
+      color: var(--brand-cta-fg);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(2, 6, 23, 0.45), 0 0 0 1px rgba(45, 212, 191, 0.25);
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, filter 180ms ease;
+    }
+
+    body.day-paper-mode #aiTutorFab {
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.20), 0 0 0 1px rgba(15, 118, 110, 0.22);
+    }
+
+    #aiTutorFab:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow: 0 16px 34px rgba(2, 6, 23, 0.55), 0 0 0 2px rgba(45, 212, 191, 0.42);
+    }
+
+    #aiTutorFab .fab-icon-close { display: none; }
+    #aiTutorFab[aria-expanded="true"] .fab-icon-open { display: none; }
+    #aiTutorFab[aria-expanded="true"] .fab-icon-close { display: inline-block; }
+
+    #aiTutorDrawer {
+      position: fixed;
+      bottom: 5.5rem;
+      right: 1.5rem;
+      left: auto;
+      z-index: 120;
+      width: min(430px, calc(100vw - 2rem));
+      height: min(610px, calc(100dvh - 7.5rem));
+      display: flex;
+      flex-direction: column;
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      box-shadow: 0 24px 56px -12px rgba(2, 6, 23, 0.72), 0 0 0 1px rgba(45, 212, 191, 0.14);
+      opacity: 0;
+      transform: translateY(14px) scale(0.97);
+      transform-origin: bottom right;
+      pointer-events: none;
+      visibility: hidden;
+      transition: opacity 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1), visibility 200ms ease;
+    }
+
+    body.day-paper-mode #aiTutorDrawer {
+      background: #FFFFFF;
+      border-color: rgba(15, 118, 110, 0.32);
+      box-shadow: 0 24px 54px -14px rgba(15, 23, 42, 0.24), 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+
+    #aiTutorDrawer.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+      visibility: visible;
+    }
+
+    .tutor-header {
+      background: linear-gradient(135deg, rgba(13, 148, 136, 0.18), rgba(37, 99, 235, 0.10));
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.85rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-shrink: 0;
+    }
+
+    body.day-paper-mode .tutor-header {
+      background: linear-gradient(135deg, rgba(15, 118, 110, 0.09), rgba(37, 99, 235, 0.05));
+    }
+
+    .tutor-badge-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--brand-cta-bg);
+      color: var(--brand-cta-fg);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .tutor-close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-pill);
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    }
+
+    .tutor-close-btn:hover {
+      border-color: var(--brand-teal);
+      color: var(--brand-teal);
+      background: var(--brand-teal-soft);
+    }
+
+    #aiTutorMount {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tutor-footer {
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-canvas);
+      padding: 0.5rem 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    body.day-paper-mode .tutor-footer {
+      background: #FAF7F0;
+    }
+
+    #aiTutorCharCounter {
+      font-weight: 700;
+      color: var(--brand-teal);
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+      background: var(--brand-teal-soft);
+      border: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    #aiTutorCharCounter.warn {
+      color: #D97706;
+      background: rgba(217, 119, 6, 0.14);
+      border-color: rgba(217, 119, 6, 0.45);
+    }
+
+    #aiTutorCharCounter.limit {
+      color: #DC2626;
+      background: rgba(220, 38, 38, 0.14);
+      border-color: rgba(220, 38, 38, 0.5);
+    }
+
+    /* NLUX Nova Theme Overrides — Dark Studio & Warm Day Paper */
+    #aiTutorMount .nlux-AiChat-root.nlux-theme-nova {
+      --nlux-nova--FontFamily: 'Cairo', 'Plus Jakarta Sans', sans-serif;
+      --nlux-nova--MonoFontFamily: 'IBM Plex Mono', monospace;
+      --nlux-ChatRoom--BorderRadius: 0px;
+      --nlux-ChatRoom--Padding: 14px;
+      --nlux-ChatRoom--FontSize: 14px;
+      --nlux-nova--LineHeight: 1.62;
+      --nlux-PromptInput--FontSize: 14px;
+      --nlux-PromptInput-Height: 52px;
+      --nlux-PromptInput-Max-Height: 92px;
+      --nlux-SubmitButton--Width: 50px;
+      --nlux-WelcomeMessage-Avatar--Width: 44px;
+      --nlux-WelcomeMessage-PersonaName--FontSize: 16px;
+      --nlux-WelcomeMessage-Text--FontSize: 13px;
+      --nlux-ConversationStarter--Width: 185px;
+      --nlux-ConversationStarter--Height: 82px;
+      --nlux-ConversationStarter--BorderRadius: 12px;
+      --nlux-ConversationStarter--BorderWidth: 1px;
+      --nlux-ChatItem-Message-BubbleLayout--BorderRadius: 14px;
+      --nlux-ChatItem-Message-BubbleLayout--PaddingTopBottom: 10px;
+      --nlux-ChatItem-Message-BubbleLayout--PaddingLeftRight: 13px;
+      --nlux-ChatItem-Message-BubbleLayout--BorderWidth: 1px;
+      height: 100% !important;
+      width: 100% !important;
+    }
+
+    html[dir="ltr"] #aiTutorMount .nlux-AiChat-root.nlux-theme-nova {
+      --nlux-nova--FontFamily: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+    }
+
+    #aiTutorMount .nlux-AiChat-root.nlux-theme-nova[data-color-scheme="dark"] {
+      --nlux-ChatRoom--BackgroundColor: #0B131B;
+      --nlux-ChatRoom--TextColor: #F8FAFC;
+      --nlux-ChatRoom-Divider--Color: rgba(148, 163, 184, 0.20);
+      --nlux-ChatRoom-Loader--Color: #2DD4BF;
+      --nlux-ChatItem-ParticipantName--Color: #F8FAFC;
+      --nlux-HumanMessage--BackgroundColor: #0D9488;
+      --nlux-HumanMessage--BorderColor: #2DD4BF;
+      --nlux-HumanMessage--TextColor: #FFFFFF;
+      --nlux-AiMessage--BackgroundColor: #13202C;
+      --nlux-AiMessage--BorderColor: rgba(148, 163, 184, 0.22);
+      --nlux-AiMessage--TextColor: #F1F5F9;
+      --nlux-composer-container--BackgroundColor: #13202C;
+      --nlux-PromptInput--TextColor: #F8FAFC;
+      --nlux-PromptInput-Active--TextColor: #F8FAFC;
+      --nlux-PromptInput-Placeholder--TextColor: #94A3B8;
+      --nlux-SubmitButton--TextColor: #2DD4BF;
+      --nlux-SubmitButton-Active--TextColor: #5EEAD4;
+      --nlux-SubmitButton-Disabled--TextColor: #475569;
+      --nlux-ConversationStarter--BackgroundColor: #13202C;
+      --nlux-ConversationStarter--BorderColor: rgba(45, 212, 191, 0.35);
+      --nlux-ConversationStarter--TextColor: #E2E8F0;
+      --nlux-Exceptions--BackgroundColor: #7F1D1D;
+      --nlux-Exceptions--BorderColor: #DC2626;
+      --nlux-Exceptions--TextColor: #FEF2F2;
+    }
+
+    #aiTutorMount .nlux-AiChat-root.nlux-theme-nova[data-color-scheme="light"] {
+      --nlux-ChatRoom--BackgroundColor: #FAF7F0;
+      --nlux-ChatRoom--TextColor: #0F172A;
+      --nlux-ChatRoom-Divider--Color: rgba(15, 23, 42, 0.12);
+      --nlux-ChatRoom-Loader--Color: #0F766E;
+      --nlux-ChatItem-ParticipantName--Color: #0F172A;
+      --nlux-HumanMessage--BackgroundColor: #0F766E;
+      --nlux-HumanMessage--BorderColor: #0F766E;
+      --nlux-HumanMessage--TextColor: #FFFFFF;
+      --nlux-AiMessage--BackgroundColor: #FFFFFF;
+      --nlux-AiMessage--BorderColor: #CBD5E1;
+      --nlux-AiMessage--TextColor: #0F172A;
+      --nlux-composer-container--BackgroundColor: #FFFFFF;
+      --nlux-PromptInput--TextColor: #0F172A;
+      --nlux-PromptInput-Active--TextColor: #0F172A;
+      --nlux-PromptInput-Placeholder--TextColor: #64748B;
+      --nlux-SubmitButton--TextColor: #0F766E;
+      --nlux-SubmitButton-Active--TextColor: #0D9488;
+      --nlux-SubmitButton-Disabled--TextColor: #94A3B8;
+      --nlux-ConversationStarter--BackgroundColor: #FFFFFF;
+      --nlux-ConversationStarter--BorderColor: rgba(15, 118, 110, 0.32);
+      --nlux-ConversationStarter--TextColor: #0F172A;
+      --nlux-Exceptions--BackgroundColor: #FEF2F2;
+      --nlux-Exceptions--BorderColor: #DC2626;
+      --nlux-Exceptions--TextColor: #991B1B;
+    }
+
+    /* RTL/LTR Bubble & Starter Polish inside NLUX */
+    #aiTutorMount .nlux-comp-chatItem > .nlux-comp-message {
+      text-align: start;
+    }
+    #aiTutorMount .nlux-comp-chatItem.nlux-comp-chatItem--bubblesLayout.nlux-comp-chatItem--sent {
+      padding-left: 0;
+      padding-inline-start: 36px;
+    }
+    #aiTutorMount .nlux-comp-chatItem.nlux-comp-chatItem--bubblesLayout.nlux-comp-chatItem--received {
+      padding-right: 0;
+      padding-inline-end: 24px;
+    }
+    #aiTutorMount .nlux-conversationStarters-container {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding-bottom: 8px;
+    }
+    #aiTutorMount .nlux-conversationStarters-container > .nlux-comp-conversationStarters {
+      justify-content: flex-start;
+      padding: 6px 14px;
+    }
+    #aiTutorMount .nlux-comp-conversationStarter {
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: border-color 160ms ease, transform 160ms ease;
+    }
+    #aiTutorMount .nlux-comp-conversationStarter:hover {
+      border-color: var(--brand-teal);
+      transform: translateY(-1px);
+    }
+    #aiTutorMount .nlux-comp-composer > textarea {
+      padding: 12px 14px;
+      line-height: 1.45;
+    }
+    #aiTutorMount .nlux-comp-welcomeMessage {
+      padding: 16px 18px 8px;
+      text-align: center;
+    }
+
+    /* Rendered Markdown + KaTeX inside AI Tutor Replies (NLUX container + fallback) */
+    .ai-tutor-md,
+    #aiTutorMount .nlux-markdown-container {
+      width: 100%;
+      font-size: 0.89rem;
+      line-height: 1.68;
+      overflow-wrap: anywhere;
+    }
+    .ai-tutor-md > *:first-child,
+    #aiTutorMount .nlux-markdown-container > *:first-child { margin-top: 0; }
+    .ai-tutor-md > *:last-child,
+    #aiTutorMount .nlux-markdown-container > *:last-child { margin-bottom: 0; }
+    .ai-tutor-md p,
+    #aiTutorMount .nlux-markdown-container p { margin: 0.35rem 0; }
+    .ai-tutor-md h1, .ai-tutor-md h2, .ai-tutor-md h3, .ai-tutor-md h4,
+    #aiTutorMount .nlux-markdown-container h1,
+    #aiTutorMount .nlux-markdown-container h2,
+    #aiTutorMount .nlux-markdown-container h3,
+    #aiTutorMount .nlux-markdown-container h4 {
+      font-weight: 800;
+      font-size: 0.94rem;
+      margin: 0.55rem 0 0.25rem;
+      color: var(--brand-teal);
+    }
+    .ai-tutor-md ul, .ai-tutor-md ol,
+    #aiTutorMount .nlux-markdown-container ul,
+    #aiTutorMount .nlux-markdown-container ol {
+      margin: 0.3rem 0 0.45rem;
+      padding-inline-start: 1.35rem;
+      padding-left: 0;
+    }
+    html[dir="ltr"] .ai-tutor-md ul, html[dir="ltr"] .ai-tutor-md ol,
+    html[dir="ltr"] #aiTutorMount .nlux-markdown-container ul,
+    html[dir="ltr"] #aiTutorMount .nlux-markdown-container ol {
+      padding-inline-start: 1.35rem;
+    }
+    .ai-tutor-md li,
+    #aiTutorMount .nlux-markdown-container li { margin: 0.25rem 0; }
+    .ai-tutor-md strong,
+    #aiTutorMount .nlux-markdown-container strong { font-weight: 800; }
+    .ai-tutor-md blockquote,
+    #aiTutorMount .nlux-markdown-container blockquote {
+      margin: 0.45rem 0;
+      padding: 0.45rem 0.75rem;
+      border-inline-start: 3px solid var(--brand-teal);
+      background: var(--brand-teal-soft);
+      border-radius: 6px;
+    }
+    .ai-tutor-md code,
+    #aiTutorMount .nlux-markdown-container code {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      background: #064E3B;
+      color: #D1FAE5;
+      border: 0;
+      padding: 0.1rem 0.45rem;
+      border-radius: 6px;
+    }
+    .ai-tutor-md pre,
+    #aiTutorMount .nlux-markdown-container pre {
+      direction: ltr;
+      text-align: left;
+      overflow-x: auto;
+      background: #0F172A;
+      color: #E2E8F0;
+      padding: 0.65rem 0.8rem;
+      border-radius: 10px;
+      margin: 0.5rem 0;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+    .ai-tutor-md pre code,
+    #aiTutorMount .nlux-markdown-container pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      display: block;
+    }
+    .tutor-math-block {
+      direction: ltr;
+      unicode-bidi: isolate;
+      text-align: center;
+      overflow-x: auto;
+      padding: 0.5rem 0.7rem;
+      margin: 0.55rem 0;
+      border-radius: 10px;
+      background: rgba(37, 99, 235, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.30);
+    }
+    body.day-paper-mode .tutor-math-block {
+      background: #EFF6FF;
+      border-color: #BFDBFE;
+      color: #1E3A8A;
+    }
+    .tutor-math-inline {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      padding: 0 0.12rem;
+    }
+
+    @media (max-width: 520px) {
+      #aiTutorFab {
+        bottom: 1rem;
+        right: 1rem;
+        padding: 0 1rem;
+      }
+      #backToTopBtn {
+        bottom: 1rem;
+        left: 1rem;
+      }
+      #aiTutorDrawer {
+        right: 0.75rem;
+        bottom: 4.75rem;
+        width: calc(100vw - 1.5rem);
+        height: min(74dvh, 560px);
+      }
+    }
+
+    /* =========================================
        PREFERS-REDUCED-MOTION (WCAG 2.2)
     ========================================= */
     @media (prefers-reduced-motion: reduce) {
@@ -975,6 +1495,9 @@
 </head>
 <body class="min-h-dvh flex flex-col">
 
+  <!-- Track-Aware Interactive Ambient Canvas (Cursor Spotlight, sits behind opaque surfaces) -->
+  <canvas id="ambientTrackCanvas" aria-hidden="true"></canvas>
+
   <!-- Skip to Main Content (Keyboard Accessibility) -->
   <a href="#main-content" class="skip-link" data-i18n="skipMain">تخطي إلى المحتوى الرئيسي</a>
 
@@ -984,7 +1507,7 @@
       <!-- Brand Button -->
       <button type="button" onclick="openTrackDirectory('statistics')" class="flex items-center gap-2.5 bg-transparent border-0 p-1 rounded-xl cursor-pointer text-start group">
         <span class="brand-logo grid place-items-center font-mono font-extrabold text-sm tracking-tight shrink-0" aria-hidden="true">DA</span>
-        <span class="font-sans font-extrabold text-[1.08rem] tracking-tight text-[var(--text-primary)] group-hover:text-[var(--brand-teal)] transition-colors">Data Analytics Notes</span>
+        <span class="font-sans font-extrabold text-[1.08rem] tracking-tight text-[var(--text-primary)] group-hover:text-[var(--brand-teal)] transition-colors">Data Analytic Notes</span>
       </button>
 
       <!-- 4 Track Tabs -->
@@ -1032,11 +1555,17 @@
           </svg>
           <span id="eyeLabel">Eye-Care Mode</span>
         </button>
+        <button type="button" class="pill-ctrl ambient-active" id="ambientToggleBtn" aria-pressed="true" onclick="toggleAmbientCanvas()" aria-label="خلفية تفاعلية" title="خلفية تفاعلية">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>
+          </svg>
+          <span id="ambientLabel" data-i18n="ambientBg">خلفية تفاعلية</span>
+        </button>
       </div>
     </div>
   </header>
 
-  <main id="main-content" class="flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-5 pt-7 pb-16">
+  <main id="main-content" class="relative z-[1] flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-5 pt-7 pb-16">
 
     <!-- =========================================================
          VIEW A: TRACK DIRECTORY (MODULE CARDS WITH COVERS)
@@ -1723,9 +2252,61 @@
 
   </main>
 
-  <footer class="text-center py-7 px-4 text-[var(--text-muted)] text-sm border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/40">
-    <strong class="text-[var(--text-primary)] font-sans">Data Analytics Notes</strong> • <span data-i18n="footerTxt">منصة تعلم تحليل البيانات — Statistics • Excel • SQL • Data Cleaning</span>
+  <footer class="relative z-[1] text-center py-7 px-4 text-[var(--text-muted)] text-sm border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+    <strong class="text-[var(--text-primary)] font-sans">Data Analytic Notes</strong> • <span data-i18n="footerTxt">ملاحظات تعلم ذاتي في تحليل البيانات — Statistics • Excel • SQL • Data Cleaning</span>
   </footer>
+
+  <!-- Back-to-Top Floating Button with Circular Scroll Progress Ring (Bottom-Left) -->
+  <button type="button" id="backToTopBtn" onclick="scrollToTopSmooth()" aria-label="العودة للأعلى" title="العودة للأعلى" aria-hidden="true" tabindex="-1">
+    <svg class="btt-ring-svg" viewBox="0 0 48 48" aria-hidden="true">
+      <circle class="btt-ring-track" cx="24" cy="24" r="20"></circle>
+      <circle class="btt-ring-progress" id="backToTopRing" cx="24" cy="24" r="20" stroke-dasharray="125.66" stroke-dashoffset="125.66"></circle>
+    </svg>
+    <svg class="w-5 h-5 relative z-[1]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m18 15-6-6-6 6"/>
+    </svg>
+  </button>
+
+  <!-- Floating AI Tutor Chat Widget (Bottom-Right • @nlux/core + marked + KaTeX) -->
+  <button type="button" id="aiTutorFab" onclick="toggleAiTutorDrawer()" aria-expanded="false" aria-controls="aiTutorDrawer" aria-label="المساعد الذكي" title="المساعد الذكي">
+    <svg class="w-5 h-5 shrink-0 fab-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      <path d="M9.5 9.5h.01"/><path d="M14.5 9.5h.01"/><path d="M9.5 13a3.5 3.5 0 0 0 5 0"/>
+    </svg>
+    <svg class="w-5 h-5 shrink-0 fab-icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+    </svg>
+    <span id="aiTutorFabLabel" data-i18n="tutorFab">المساعد الذكي</span>
+  </button>
+
+  <section id="aiTutorDrawer" role="dialog" aria-modal="false" aria-labelledby="aiTutorTitle" aria-hidden="true">
+    <div class="tutor-header">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="tutor-badge-icon" aria-hidden="true">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a4 4 0 0 1 4 4v1a3 3 0 0 1 3 3v1a2 2 0 0 1-2 2h-1v3a4 4 0 0 1-8 0v-3H7a2 2 0 0 1-2-2v-1a3 3 0 0 1 3-3V6a4 4 0 0 1 4-4Z"/>
+            <path d="M9.5 10.5h.01"/><path d="M14.5 10.5h.01"/>
+          </svg>
+        </span>
+        <div class="min-w-0">
+          <h2 id="aiTutorTitle" class="text-[0.95rem] font-black text-[var(--text-primary)] leading-tight truncate" data-i18n="tutorTitle">المساعد الإحصائي الذكي</h2>
+          <div id="aiTutorContextBadge" class="mono text-[0.71rem] font-bold text-[var(--brand-teal)] truncate">TRACK 01 • STATISTICS</div>
+        </div>
+      </div>
+      <button type="button" id="aiTutorCloseBtn" class="tutor-close-btn" onclick="toggleAiTutorDrawer(false)" aria-label="إغلاق المساعد الذكي" title="إغلاق المساعد الذكي">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div id="aiTutorMount"></div>
+
+    <div class="tutor-footer">
+      <span id="aiTutorFootnote" class="truncate" data-i18n="tutorFootnote">مرتبط بالدرس الحالي • Gemini 3.8 Flash</span>
+      <span id="aiTutorCharCounter" class="mono" aria-live="polite">0 / 300</span>
+    </div>
+  </section>
 
   <script>
     /* =========================================
@@ -1885,7 +2466,10 @@
       document.getElementById('directory-view').classList.add('active');
 
       renderDirectoryCards();
+      if (typeof ambientCanvasCtrl !== 'undefined') ambientCanvasCtrl.setTrack(trackKey);
+      if (typeof aiTutorCtrl !== 'undefined') aiTutorCtrl.updateContextBadge();
       scrollToTopSmooth();
+      updateBackToTopUI();
     }
 
     function openModuleWorkspace(modId) {
@@ -1893,7 +2477,11 @@
       const target = document.getElementById('workspace-' + modId);
       if (target) {
         target.classList.add('active');
+        const trackForMod = (modId === 'm1' || modId === 'm2') ? 'statistics' : currentTrack;
+        if (typeof ambientCanvasCtrl !== 'undefined') ambientCanvasCtrl.setTrack(trackForMod);
+        if (typeof aiTutorCtrl !== 'undefined') aiTutorCtrl.updateContextBadge();
         scrollToTopSmooth();
+        updateBackToTopUI();
       }
     }
 
@@ -1965,6 +2553,12 @@
     const i18n = {
       ar: {
         skipMain: 'تخطي إلى المحتوى الرئيسي',
+        ambientBg: 'خلفية تفاعلية',
+        backToTop: 'العودة للأعلى',
+        tutorFab: 'المساعد الذكي',
+        tutorTitle: 'المساعد الإحصائي الذكي',
+        tutorClose: 'إغلاق المساعد الذكي',
+        tutorFootnote: 'مرتبط بالدرس الحالي • Gemini 3.8 Flash',
         navStat: 'Statistics',
         navExcel: 'Excel',
         navSql: 'SQL',
@@ -2052,6 +2646,12 @@
       },
       en: {
         skipMain: 'Skip to main content',
+        ambientBg: 'Ambient BG',
+        backToTop: 'Back to top',
+        tutorFab: 'AI Tutor',
+        tutorTitle: 'AI Analytics Tutor',
+        tutorClose: 'Close AI Tutor',
+        tutorFootnote: 'Grounded in active lesson • Gemini 3.8 Flash',
         navStat: 'Statistics',
         navExcel: 'Excel',
         navSql: 'SQL',
@@ -2135,7 +2735,7 @@
         m2CtCol2: 'Company Application',
         m2CtCol3: 'Resulting Business Decision',
         m2ExamTag: 'Module 02 Exam (6 Applied Questions)',
-        footerTxt: 'Data Analytics Notes — Statistics • Excel • SQL • Data Cleaning'
+        footerTxt: 'Data Analytic Notes — Statistics • Excel • SQL • Data Cleaning'
       }
     };
 
@@ -2598,6 +3198,7 @@
       renderExam('m2');
       if (examsStore.m1.submitted) submitExam('m1', true);
       if (examsStore.m2.submitted) submitExam('m2', true);
+      syncBilingualControls();
     }
 
     function toggleEyeCare() {
@@ -2606,6 +3207,986 @@
       document.getElementById('eyeLabel').textContent = isPaper ? 'Warm Paper' : 'Eye-Care Mode';
       const btn = document.getElementById('eyeCareBtn');
       if (btn) btn.setAttribute('aria-pressed', isPaper ? 'true' : 'false');
+      if (typeof ambientCanvasCtrl !== 'undefined') ambientCanvasCtrl.refreshTheme();
+      if (typeof aiTutorCtrl !== 'undefined') aiTutorCtrl.syncTheme();
+    }
+
+    function syncBilingualControls() {
+      const dict = i18n[currentLang];
+      const btt = document.getElementById('backToTopBtn');
+      if (btt && dict.backToTop) {
+        btt.setAttribute('aria-label', dict.backToTop);
+        btt.setAttribute('title', dict.backToTop);
+      }
+      const ambBtn = document.getElementById('ambientToggleBtn');
+      if (ambBtn && dict.ambientBg) {
+        ambBtn.setAttribute('aria-label', dict.ambientBg);
+        ambBtn.setAttribute('title', dict.ambientBg);
+      }
+      const fab = document.getElementById('aiTutorFab');
+      if (fab && dict.tutorFab) {
+        fab.setAttribute('aria-label', dict.tutorFab);
+        fab.setAttribute('title', dict.tutorFab);
+      }
+      const closeBtn = document.getElementById('aiTutorCloseBtn');
+      if (closeBtn && dict.tutorClose) {
+        closeBtn.setAttribute('aria-label', dict.tutorClose);
+        closeBtn.setAttribute('title', dict.tutorClose);
+      }
+      if (typeof aiTutorCtrl !== 'undefined') aiTutorCtrl.syncLanguage();
+    }
+
+    /* =========================================
+       BACK-TO-TOP FLOATING BUTTON + PROGRESS RING
+    ========================================= */
+    const BTT_CIRCUMFERENCE = 2 * Math.PI * 20;
+
+    function updateBackToTopUI() {
+      const btn = document.getElementById('backToTopBtn');
+      const ring = document.getElementById('backToTopRing');
+      if (!btn || !ring) return;
+
+      const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+      const docHeight = Math.max(
+        document.documentElement.scrollHeight || 0,
+        document.body ? (document.body.scrollHeight || 0) : 0
+      );
+      const winHeight = window.innerHeight || 1;
+      const maxScroll = Math.max(docHeight - winHeight, 1);
+      const progress = Math.min(Math.max(scrollY / maxScroll, 0), 1);
+
+      ring.setAttribute('stroke-dasharray', BTT_CIRCUMFERENCE.toFixed(2));
+      ring.setAttribute('stroke-dashoffset', (BTT_CIRCUMFERENCE * (1 - progress)).toFixed(2));
+
+      const shouldShow = scrollY > 360;
+      btn.classList.toggle('visible', shouldShow);
+      if (shouldShow) {
+        btn.removeAttribute('aria-hidden');
+        btn.setAttribute('tabindex', '0');
+      } else {
+        btn.setAttribute('aria-hidden', 'true');
+        btn.setAttribute('tabindex', '-1');
+      }
+    }
+
+    if (typeof window.addEventListener === 'function') {
+      window.addEventListener('scroll', updateBackToTopUI, { passive: true });
+      window.addEventListener('resize', updateBackToTopUI, { passive: true });
+    }
+
+    /* =========================================
+       TRACK-AWARE INTERACTIVE AMBIENT CANVAS
+       (Subtle Cursor Spotlight • Zero Idle CPU)
+    ========================================= */
+    const TRACK_SYMBOL_POOLS = {
+      statistics: ['x', 'y', 'z', 'Σ', 'μ', 'σ', 'x̄', 's²', 'r', 'n - 1', 'P(X)', 'CV%', 'CI', 'Z = (x-μ)/σ', 'σ/√n'],
+      excel: ['=XLOOKUP()', '=SUMIFS()', '=CORREL()', '=STDEV.S()', '=AVERAGE()', '=MEDIAN()', '=INDEX()', '=IFERROR()', '=COUNTIFS()', '=VLOOKUP()', '=SKEW()', '=VAR.S()'],
+      sql: ['SELECT', 'FROM', 'LEFT JOIN', 'GROUP BY', 'HAVING', 'WHERE', 'ORDER BY', 'OVER()', 'WITH CTE', 'DISTINCT', 'COUNT(*)', 'COALESCE()'],
+      cleaning: ['TRIM()', 'ISNULL', 'DEDUP', 'CAST()', 'REGEX', 'NaN', 'UTF-8', 'CLEAN()', 'NORMALIZE', 'OUTLIER', 'IMPUTE', 'SCHEMA']
+    };
+
+    const ambientCanvasCtrl = (() => {
+      const canvas = document.getElementById('ambientTrackCanvas');
+      const ctx = canvas && typeof canvas.getContext === 'function' ? canvas.getContext('2d') : null;
+
+      let enabled = true;
+      let activeTrack = 'statistics';
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+      let nodes = [];
+      let rafId = null;
+      const pointer = { x: -9999, y: -9999, active: false };
+      const SPOTLIGHT_RADIUS = 195;
+      const MAX_DISPLACE = 13;
+      const LINE_LINK_DIST = 185;
+
+      function isReducedMotion() {
+        return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      }
+
+      function isTouchOnlyDevice() {
+        if (!window.matchMedia) return false;
+        return window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(any-pointer: fine)').matches;
+      }
+
+      function seededRand(seed) {
+        const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
+        return x - Math.floor(x);
+      }
+
+      function buildNodes() {
+        if (!width || !height) return;
+        const pool = TRACK_SYMBOL_POOLS[activeTrack] || TRACK_SYMBOL_POOLS.statistics;
+        const cols = width >= 1100 ? 6 : (width >= 700 ? 5 : 4);
+        const rows = height >= 760 ? 6 : 5;
+        const cellW = width / cols;
+        const cellH = height / rows;
+        const nextNodes = [];
+        let idx = 0;
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const jx = 0.22 + seededRand(idx * 3 + 1) * 0.56;
+            const jy = 0.22 + seededRand(idx * 3 + 2) * 0.56;
+            const baseX = (c + jx) * cellW;
+            const baseY = (r + jy) * cellH;
+            const size = 12 + Math.round(seededRand(idx * 3 + 3) * 3);
+            const prev = nodes[idx];
+            nextNodes.push({
+              text: pool[idx % pool.length],
+              baseX,
+              baseY,
+              size,
+              glow: prev ? prev.glow * 0.5 : 0,
+              dx: prev ? prev.dx * 0.5 : 0,
+              dy: prev ? prev.dy * 0.5 : 0
+            });
+            idx++;
+          }
+        }
+        nodes = nextNodes;
+      }
+
+      function resize() {
+        if (!canvas || !ctx) return;
+        width = window.innerWidth || 1440;
+        height = window.innerHeight || 900;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        buildNodes();
+        requestRender();
+      }
+
+      function drawFrame(stepPhysics) {
+        if (!ctx) return false;
+        ctx.clearRect(0, 0, width, height);
+        if (!enabled) return false;
+
+        const isPaper = document.body.classList.contains('day-paper-mode');
+        const reduced = isReducedMotion();
+        const restAlpha = isPaper ? 0.055 : 0.065;
+        const peakAlpha = isPaper ? 0.34 : 0.44;
+        const restRgb = isPaper ? '51, 65, 85' : '203, 213, 225';
+        const litRgb = isPaper ? '15, 118, 110' : '45, 212, 191';
+
+        // Soft ambient spotlight halo around active cursor
+        if (pointer.active && !reduced) {
+          const grad = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, SPOTLIGHT_RADIUS);
+          grad.addColorStop(0, `rgba(${litRgb}, ${isPaper ? 0.055 : 0.075})`);
+          grad.addColorStop(0.6, `rgba(${litRgb}, ${isPaper ? 0.02 : 0.028})`);
+          grad.addColorStop(1, `rgba(${litRgb}, 0)`);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(pointer.x, pointer.y, SPOTLIGHT_RADIUS, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        let maxDelta = 0;
+        const litList = [];
+
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          let targetGlow = 0;
+          let targetDx = 0;
+          let targetDy = 0;
+
+          if (pointer.active && !reduced) {
+            const vx = n.baseX - pointer.x;
+            const vy = n.baseY - pointer.y;
+            const dist = Math.hypot(vx, vy);
+            if (dist < SPOTLIGHT_RADIUS) {
+              const norm = 1 - dist / SPOTLIGHT_RADIUS;
+              targetGlow = norm * norm;
+              const push = norm * MAX_DISPLACE;
+              const inv = dist > 1 ? 1 / dist : 0;
+              targetDx = vx * inv * push;
+              targetDy = vy * inv * push;
+            }
+          }
+
+          if (stepPhysics && !reduced) {
+            const ease = 0.16;
+            n.glow += (targetGlow - n.glow) * ease;
+            n.dx += (targetDx - n.dx) * ease;
+            n.dy += (targetDy - n.dy) * ease;
+            maxDelta = Math.max(
+              maxDelta,
+              Math.abs(targetGlow - n.glow),
+              Math.abs(targetDx - n.dx) / MAX_DISPLACE,
+              Math.abs(targetDy - n.dy) / MAX_DISPLACE
+            );
+          } else {
+            n.glow = reduced ? 0 : targetGlow;
+            n.dx = reduced ? 0 : targetDx;
+            n.dy = reduced ? 0 : targetDy;
+          }
+
+          if (n.glow > 0.14) {
+            litList.push({ x: n.baseX + n.dx, y: n.baseY + n.dy, glow: n.glow });
+          }
+        }
+
+        // Faint connecting constellation lines between nearby illuminated glyphs
+        if (litList.length > 1 && !reduced) {
+          ctx.lineWidth = 1;
+          for (let i = 0; i < litList.length; i++) {
+            for (let j = i + 1; j < litList.length; j++) {
+              const d = Math.hypot(litList[i].x - litList[j].x, litList[i].y - litList[j].y);
+              if (d < LINE_LINK_DIST) {
+                const pairStrength = Math.min(litList[i].glow, litList[j].glow) * (1 - d / LINE_LINK_DIST);
+                const lineAlpha = pairStrength * (isPaper ? 0.16 : 0.22);
+                if (lineAlpha > 0.01) {
+                  ctx.strokeStyle = `rgba(${litRgb}, ${lineAlpha.toFixed(3)})`;
+                  ctx.beginPath();
+                  ctx.moveTo(litList[i].x, litList[i].y);
+                  ctx.lineTo(litList[j].x, litList[j].y);
+                  ctx.stroke();
+                }
+              }
+            }
+          }
+        }
+
+        // Render spaced IBM Plex Mono track symbols
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          const x = n.baseX + n.dx;
+          const y = n.baseY + n.dy;
+          const g = n.glow;
+          const alpha = restAlpha + g * (peakAlpha - restAlpha);
+          const fontSize = n.size + g * 1.6;
+          ctx.font = `600 ${fontSize.toFixed(1)}px "IBM Plex Mono", monospace`;
+          ctx.fillStyle = g > 0.08
+            ? `rgba(${litRgb}, ${alpha.toFixed(3)})`
+            : `rgba(${restRgb}, ${alpha.toFixed(3)})`;
+          ctx.fillText(n.text, x, y);
+        }
+
+        return stepPhysics && !reduced && maxDelta > 0.002;
+      }
+
+      function tick() {
+        rafId = null;
+        if (document.hidden || !enabled) return;
+        const needsMore = drawFrame(true);
+        if (needsMore && typeof window.requestAnimationFrame === 'function') {
+          rafId = window.requestAnimationFrame(tick);
+        }
+      }
+
+      function requestRender() {
+        if (!ctx) return;
+        if (!enabled) {
+          if (rafId && typeof window.cancelAnimationFrame === 'function') {
+            window.cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+          ctx.clearRect(0, 0, width, height);
+          return;
+        }
+        if (document.hidden) return;
+        if (isReducedMotion() || typeof window.requestAnimationFrame !== 'function') {
+          drawFrame(false);
+          return;
+        }
+        if (!rafId) {
+          rafId = window.requestAnimationFrame(tick);
+        }
+      }
+
+      function onPointerMove(e) {
+        if (!enabled || isReducedMotion() || isTouchOnlyDevice()) return;
+        if (e.pointerType === 'touch') return;
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.active = true;
+        requestRender();
+      }
+
+      function onPointerLeave() {
+        if (!pointer.active) return;
+        pointer.active = false;
+        pointer.x = -9999;
+        pointer.y = -9999;
+        requestRender();
+      }
+
+      function setTrack(trackKey) {
+        if (!TRACK_SYMBOL_POOLS[trackKey]) return;
+        activeTrack = trackKey;
+        buildNodes();
+        requestRender();
+      }
+
+      function setEnabled(nextState) {
+        enabled = !!nextState;
+        document.body.classList.toggle('ambient-off', !enabled);
+        const btn = document.getElementById('ambientToggleBtn');
+        if (btn) {
+          btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+          btn.classList.toggle('ambient-active', enabled);
+        }
+        requestRender();
+      }
+
+      if (ctx && typeof window.addEventListener === 'function') {
+        window.addEventListener('resize', resize, { passive: true });
+        window.addEventListener('pointermove', onPointerMove, { passive: true });
+        window.addEventListener('pointerleave', onPointerLeave, { passive: true });
+        window.addEventListener('blur', onPointerLeave, { passive: true });
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            if (rafId && typeof window.cancelAnimationFrame === 'function') {
+              window.cancelAnimationFrame(rafId);
+              rafId = null;
+            }
+          } else {
+            requestRender();
+          }
+        });
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(() => requestRender());
+        }
+        resize();
+      }
+
+      return {
+        setTrack,
+        setEnabled,
+        isEnabled: () => enabled,
+        refreshTheme: () => requestRender()
+      };
+    })();
+
+    function toggleAmbientCanvas() {
+      ambientCanvasCtrl.setEnabled(!ambientCanvasCtrl.isEnabled());
+    }
+
+    /* =========================================
+       FLOATING AI TUTOR WIDGET (@nlux/core + marked + KaTeX)
+    ========================================= */
+    const AI_TUTOR_MAX_CHARS = 300;
+    function svgToBase64Uri(svg) {
+      if (typeof btoa === 'function') {
+        return 'data:image/svg+xml;base64,' + btoa(svg);
+      }
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+    const TUTOR_AVATAR_AI = svgToBase64Uri(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#0D9488"/><path d="M12 27V17l8-5 8 5v10l-8 5-8-5Z" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/><circle cx="20" cy="20" r="3" fill="#FFFFFF"/></svg>'
+    );
+    const TUTOR_AVATAR_USER = svgToBase64Uri(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#1E293B"/><circle cx="20" cy="15" r="5" fill="#2DD4BF"/><path d="M11 30c1.8-4.8 5.2-7 9-7s7.2 2.2 9 7" fill="none" stroke="#2DD4BF" stroke-width="2.4" stroke-linecap="round"/></svg>'
+    );
+
+    const aiTutorCtrl = (() => {
+      let chatInstance = null;
+      let isOpen = false;
+      let mounted = false;
+
+      function getLocaleConfig() {
+        if (currentLang === 'ar') {
+          return {
+            placeholder: 'اسأل عن الإحصاء أو Excel أو SQL (حد أقصى 300 حرف)...',
+            assistantName: 'المساعد الإحصائي',
+            assistantTagline: 'خطوات قصيرة • تشبيه عملي • مثال Excel • سؤال فهم',
+            userName: 'أنت',
+            starters: [
+              { label: 'التباين والانحراف المعياري', prompt: 'اشرح الفرق بين التباين والانحراف المعياري مع دالة Excel' },
+              { label: 'حساب Z-Score وتفسيره', prompt: 'كيف أحسب Z-Score وأفسره عملياً في تحليل البيانات؟' },
+              { label: 'المجتمع مقابل العينة', prompt: 'ما الفرق بين المجتمع (Population) والعينة (Sample)؟' }
+            ],
+            errTooLong: 'الرسالة تتجاوز الحد الأقصى (300 حرف). يرجى اختصار سؤالك.',
+            errFileProtocol: 'المساعد الذكي يحتاج تشغيل الخادم المحلي حتى يعمل المسار `/api/chat`.\n\nشغّل الأمر التالي في مجلد المشروع ثم افتح `http://127.0.0.1:3000`:\n```bash\nnpm run dev\n```\nأو انشر المنصة على **Vercel** مع إضافة `GEMINI_API_KEY` في إعدادات البيئة.',
+            errStaticHost: 'خادم المساعد (`/api/chat`) غير متاح على هذه الاستضافة الثابتة (مثل GitHub Pages).\n\nلتشغيل المساعد أونلاين، اربط المستودع بمنصة **Vercel** وأضف `GEMINI_API_KEY` في Environment Variables، أو شغّله محلياً عبر `npm run dev`.',
+            errTimeout: 'استغرق الرد وقتاً أطول من المعتاد. يرجى إعادة إرسال سؤالك مرة أخرى.',
+            errUnavailable: 'تعذّر الاتصال بخادم المساعد (`/api/chat`). تأكد من تشغيل `npm run dev` محلياً أو النشر عبر Vercel مع ضبط `GEMINI_API_KEY`.'
+          };
+        }
+        return {
+          placeholder: 'Ask about Statistics, Excel, SQL, or Cleaning (max 300 chars)...',
+          assistantName: 'AI Analytics Tutor',
+          assistantTagline: 'Micro-steps • Everyday analogy • Excel example • Check question',
+          userName: 'You',
+          starters: [
+            { label: 'Variance vs. Std Dev', prompt: 'Explain Variance vs. Standard Deviation with an Excel formula' },
+            { label: 'How Z-Score Works', prompt: 'How do I compute and interpret Z-Score in analytics?' },
+            { label: 'Population vs. Sample', prompt: 'What is the difference between Population and Sample?' }
+          ],
+          errTooLong: 'Your message exceeds the 300-character limit. Please shorten it.',
+          errFileProtocol: 'The AI Tutor needs a local server so `/api/chat` can run (opening the HTML via `file://` cannot run serverless APIs).\n\nRun this in your project folder and open `http://127.0.0.1:3000`:\n```bash\nnpm run dev\n```\nOr deploy on **Vercel** with `GEMINI_API_KEY` configured.',
+          errStaticHost: 'The `/api/chat` endpoint is not available on static hosting (such as GitHub Pages).\n\nTo enable the live AI Tutor online, deploy this repository to **Vercel** with `GEMINI_API_KEY` in Environment Variables, or run `npm run dev` locally.',
+          errTimeout: 'The AI Tutor took too long to respond. Please try sending your question again.',
+          errUnavailable: 'Could not reach `/api/chat`. Run `npm run dev` locally or deploy on Vercel with `GEMINI_API_KEY` configured.'
+        };
+      }
+
+      function collectActiveLessonContext() {
+        const m1 = document.getElementById('workspace-m1');
+        const m2 = document.getElementById('workspace-m2');
+        let activeEl = document.getElementById('directory-view');
+        let moduleLabel = 'Track Directory';
+        let trackLabel = currentTrack;
+
+        if (m1 && m1.classList.contains('active')) {
+          activeEl = m1;
+          moduleLabel = 'Module 01: Basics of Statistics';
+          trackLabel = 'statistics';
+        } else if (m2 && m2.classList.contains('active')) {
+          activeEl = m2;
+          moduleLabel = 'Module 02: Probability Distributions & Estimation';
+          trackLabel = 'statistics';
+        }
+
+        const headingEl = activeEl && typeof activeEl.querySelector === 'function'
+          ? activeEl.querySelector('h1')
+          : null;
+        const title = headingEl ? headingEl.textContent.trim() : moduleLabel;
+
+        // Pick closest visible chapter heading if scrolled inside a workspace
+        let activeSection = title;
+        if (activeEl && typeof activeEl.querySelectorAll === 'function') {
+          const sections = activeEl.querySelectorAll('section[id]');
+          let bestDist = Infinity;
+          sections.forEach(sec => {
+            if (typeof sec.getBoundingClientRect !== 'function') return;
+            const rect = sec.getBoundingClientRect();
+            const dist = Math.abs(rect.top - 110);
+            if (dist < bestDist) {
+              bestDist = dist;
+              const h2 = sec.querySelector('h2');
+              if (h2) activeSection = h2.textContent.trim();
+            }
+          });
+        }
+
+        const rawText = activeEl ? (activeEl.innerText || activeEl.textContent || '') : '';
+        const cleanedText = rawText.replace(/\s+/g, ' ').trim().slice(0, 3500);
+
+        return {
+          track: trackLabel,
+          module: moduleLabel,
+          title,
+          section: activeSection,
+          content: cleanedText
+        };
+      }
+
+      function updateContextBadge() {
+        const badge = document.getElementById('aiTutorContextBadge');
+        if (!badge) return;
+        const m1 = document.getElementById('workspace-m1');
+        const m2 = document.getElementById('workspace-m2');
+        if (m1 && m1.classList.contains('active')) {
+          badge.textContent = currentLang === 'ar' ? 'السياق: الوحدة 01 • الإحصاء الوصفي' : 'Context: Module 01 • Descriptive Stats';
+        } else if (m2 && m2.classList.contains('active')) {
+          badge.textContent = currentLang === 'ar' ? 'السياق: الوحدة 02 • التوزيعات والتقدير' : 'Context: Module 02 • Distributions & CI';
+        } else {
+          const t = tracksDirectory[currentTrack];
+          badge.textContent = t ? t.badge : 'TRACK 01 • STATISTICS';
+        }
+      }
+
+      const SAFE_HTML_TAGS = new Set([
+        'p', 'br', 'strong', 'b', 'em', 'i', 'u', 's', 'del', 'code', 'pre',
+        'blockquote', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+        'hr', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'a', 'span', 'div',
+        'sup', 'sub',
+        // KaTeX MathML & SVG elements
+        'math', 'semantics', 'mrow', 'mi', 'mo', 'mn', 'msup', 'msub', 'msubsup',
+        'mfrac', 'msqrt', 'mroot', 'mtable', 'mtr', 'mtd', 'mtext', 'mspace',
+        'mstyle', 'mpadded', 'menclose', 'mover', 'munder', 'munderover', 'annotation',
+        'svg', 'path', 'line', 'rect', 'g'
+      ]);
+
+      const DROP_SUBTREE_TAGS = new Set([
+        'script', 'iframe', 'object', 'embed', 'style', 'link', 'meta',
+        'base', 'form', 'input', 'textarea', 'select', 'button', 'noscript'
+      ]);
+
+      const SAFE_HTML_ATTRS = new Set([
+        'class', 'dir', 'lang', 'aria-hidden', 'aria-label', 'role', 'title',
+        'colspan', 'rowspan', 'href', 'rel', 'target', 'style',
+        // MathML / SVG attributes used by KaTeX
+        'xmlns', 'encoding', 'mathvariant', 'stretchy', 'fence', 'separator',
+        'accent', 'lspace', 'rspace', 'columnalign', 'rowspacing', 'columnspacing',
+        'viewbox', 'width', 'height', 'preserveaspectratio', 'd', 'x1', 'y1',
+        'x2', 'y2', 'x', 'y', 'fill', 'stroke', 'stroke-width'
+      ]);
+
+      function isSafeUrl(rawUrl) {
+        const cleaned = String(rawUrl || '').trim();
+        if (!cleaned) return false;
+        if (cleaned.startsWith('#') || cleaned.startsWith('/')) return true;
+        try {
+          const parsed = new URL(cleaned, window.location.origin);
+          return parsed.protocol === 'https:' || parsed.protocol === 'http:' || parsed.protocol === 'mailto:';
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function sanitizeStyleValue(rawStyle) {
+        const val = String(rawStyle || '');
+        if (/url\s*\(|expression\s*\(|@import|javascript:|behavior\s*:|-moz-binding/i.test(val)) {
+          return '';
+        }
+        return val;
+      }
+
+      function sanitizeHtml(html) {
+        const input = String(html || '');
+        if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
+          return input.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        const template = document.createElement('template');
+        template.innerHTML = input;
+
+        const cleanNode = (node) => {
+          const children = Array.from(node.childNodes);
+          for (const child of children) {
+            if (child.nodeType === 8) {
+              child.remove();
+              continue;
+            }
+            if (child.nodeType !== 1) continue;
+
+            const tag = child.tagName.toLowerCase();
+            if (DROP_SUBTREE_TAGS.has(tag)) {
+              child.remove();
+              continue;
+            }
+
+            if (!SAFE_HTML_TAGS.has(tag)) {
+              cleanNode(child);
+              while (child.firstChild) {
+                node.insertBefore(child.firstChild, child);
+              }
+              child.remove();
+              continue;
+            }
+
+            for (const attr of Array.from(child.attributes)) {
+              const attrName = attr.name.toLowerCase();
+              if (attrName.startsWith('on') || !SAFE_HTML_ATTRS.has(attrName)) {
+                child.removeAttribute(attr.name);
+                continue;
+              }
+              if (attrName === 'href') {
+                if (!isSafeUrl(attr.value)) {
+                  child.removeAttribute(attr.name);
+                } else {
+                  child.setAttribute('rel', 'noopener noreferrer');
+                  child.setAttribute('target', '_blank');
+                }
+              } else if (attrName === 'style') {
+                const safeStyle = sanitizeStyleValue(attr.value);
+                if (safeStyle) {
+                  child.setAttribute('style', safeStyle);
+                } else {
+                  child.removeAttribute('style');
+                }
+              }
+            }
+
+            cleanNode(child);
+          }
+        };
+
+        cleanNode(template.content);
+        return template.innerHTML;
+      }
+
+      function decodeMathExpr(raw) {
+        return String(raw || '')
+          .replace(/<br\s*\/?>/gi, '\n')
+          .replace(/<\/?em>/gi, '_')
+          .replace(/<\/?strong>/gi, '__')
+          .replace(/&amp;/g, '&')
+          .replace(/&lt;/g, '<')
+          .replace(/&gt;/g, '>')
+          .replace(/&quot;/g, '"')
+          .replace(/&#39;/g, "'")
+          .trim();
+      }
+
+      function renderKatexFragment(expr, displayMode) {
+        const cleanExpr = decodeMathExpr(expr);
+        if (!cleanExpr) return '';
+        if (window.katex && typeof window.katex.renderToString === 'function') {
+          try {
+            const rendered = window.katex.renderToString(cleanExpr, {
+              displayMode,
+              throwOnError: false,
+              strict: false,
+              trust: false
+            });
+            return displayMode
+              ? `<div class="tutor-math-block">${rendered}</div>`
+              : `<span class="tutor-math-inline">${rendered}</span>`;
+          } catch (_) {
+            return `<code class="mono">${cleanExpr}</code>`;
+          }
+        }
+        return `<code class="mono">${cleanExpr}</code>`;
+      }
+
+      function normalizeLatexDelimiters(mdText) {
+        const codeTokens = [];
+        let working = String(mdText || '').replace(/```[\s\S]*?```|`[^`\n]+`/g, (match) => {
+          const key = `@@MD_CODE_${codeTokens.length}@@`;
+          codeTokens.push(match);
+          return key;
+        });
+        working = working.replace(/\\\[([\s\S]+?)\\\]/g, (_, expr) => `$$${expr}$$`);
+        working = working.replace(/\\\(([\s\S]+?)\\\)/g, (_, expr) => `$${expr}$`);
+        return working.replace(/@@MD_CODE_(\d+)@@/g, (_, idx) => codeTokens[Number(idx)] || '');
+      }
+
+      function sanitizeAndRenderKatexHtml(html) {
+        let safe = sanitizeHtml(html);
+
+        // Protect <pre>...</pre> and <code>...</code> so $ inside Excel formulas (e.g. =SUM($A$1:$A$10)) stays untouched
+        const codeHtmlTokens = [];
+        safe = safe.replace(/<pre\b[^>]*>[\s\S]*?<\/pre>|<code\b[^>]*>[\s\S]*?<\/code>/gi, (match) => {
+          const key = `@@HTML_CODE_${codeHtmlTokens.length}@@`;
+          codeHtmlTokens.push(match);
+          return key;
+        });
+
+        // Render display math ($$...$$ and \[...\]) then inline math (\(...\) and $...$)
+        safe = safe.replace(/\$\$([\s\S]+?)\$\$/g, (_, expr) => renderKatexFragment(expr, true));
+        safe = safe.replace(/\\\[([\s\S]+?)\\\]/g, (_, expr) => renderKatexFragment(expr, true));
+        safe = safe.replace(/\\\(([\s\S]+?)\\\)/g, (_, expr) => renderKatexFragment(expr, false));
+        safe = safe.replace(/(^|[^\\$])\$([^\n$]+?)\$/g, (m, lead, expr) => {
+          if (!expr.trim()) return m;
+          return lead + renderKatexFragment(expr, false);
+        });
+
+        // Restore protected <pre> and <code> segments
+        safe = safe.replace(/@@HTML_CODE_(\d+)@@/g, (_, idx) => codeHtmlTokens[Number(idx)] || '');
+        return safe;
+      }
+
+      function renderMarkdownWithKatex(rawText) {
+        const container = document.createElement('div');
+        container.className = 'ai-tutor-md';
+        const normalized = normalizeLatexDelimiters(rawText);
+        let parsedHtml = normalized;
+        if (window.marked && typeof window.marked.parse === 'function') {
+          parsedHtml = window.marked.parse(normalized, { breaks: true, gfm: true });
+        } else {
+          parsedHtml = normalized
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/\n/g, '<br>');
+        }
+        container.innerHTML = sanitizeAndRenderKatexHtml(parsedHtml);
+        return container;
+      }
+
+      function updateCharCounter(len) {
+        const counter = document.getElementById('aiTutorCharCounter');
+        if (!counter) return;
+        const clamped = Math.min(Math.max(len || 0, 0), AI_TUTOR_MAX_CHARS);
+        counter.textContent = `${clamped} / ${AI_TUTOR_MAX_CHARS}`;
+        counter.classList.toggle('warn', clamped >= 260 && clamped < AI_TUTOR_MAX_CHARS);
+        counter.classList.toggle('limit', clamped >= AI_TUTOR_MAX_CHARS);
+      }
+
+      function enforceComposerLimit() {
+        const mountEl = document.getElementById('aiTutorMount');
+        if (!mountEl || typeof mountEl.querySelector !== 'function') return;
+        const ta = mountEl.querySelector('textarea');
+        if (!ta) return;
+        if (ta.getAttribute('maxlength') !== String(AI_TUTOR_MAX_CHARS)) {
+          ta.setAttribute('maxlength', String(AI_TUTOR_MAX_CHARS));
+        }
+        if (ta.value && ta.value.length > AI_TUTOR_MAX_CHARS) {
+          ta.value = ta.value.slice(0, AI_TUTOR_MAX_CHARS);
+        }
+        updateCharCounter(ta.value ? ta.value.length : 0);
+      }
+
+      function attachComposerListeners() {
+        const mountEl = document.getElementById('aiTutorMount');
+        if (!mountEl || typeof mountEl.addEventListener !== 'function') return;
+
+        const syncInput = (e) => {
+          const target = e.target;
+          if (!target || target.tagName !== 'TEXTAREA') return;
+          if (target.value.length > AI_TUTOR_MAX_CHARS) {
+            target.value = target.value.slice(0, AI_TUTOR_MAX_CHARS);
+          }
+          updateCharCounter(target.value.length);
+        };
+
+        mountEl.addEventListener('input', syncInput, true);
+        mountEl.addEventListener('keyup', syncInput, true);
+        mountEl.addEventListener('click', () => {
+          setTimeout(enforceComposerLimit, 40);
+        }, true);
+
+        if (typeof MutationObserver === 'function') {
+          const obs = new MutationObserver(() => enforceComposerLimit());
+          obs.observe(mountEl, { childList: true, subtree: true });
+        }
+      }
+
+      function resolveChatApiEndpoint() {
+        if (typeof window !== 'undefined' && typeof window.AI_TUTOR_API_URL === 'string' && window.AI_TUTOR_API_URL.trim()) {
+          return window.AI_TUTOR_API_URL.trim();
+        }
+        const meta = document.querySelector('meta[name="ai-tutor-api-url"]');
+        if (meta && meta.content && meta.content.trim()) {
+          return meta.content.trim();
+        }
+        return '/api/chat';
+      }
+
+      function formatTutorNotice(message) {
+        const label = currentLang === 'ar' ? '**تنبيه المساعد:** ' : '**Tutor Notice:** ';
+        return `${label}${message}`;
+      }
+
+      function createAdapter() {
+        return {
+          batchText: async (message, extras) => {
+            const loc = getLocaleConfig();
+            const trimmed = String(message || '').trim();
+            if (!trimmed) {
+              return formatTutorNotice(currentLang === 'ar' ? 'يرجى كتابة سؤالك أولاً.' : 'Please enter a question first.');
+            }
+            if (trimmed.length > AI_TUTOR_MAX_CHARS) {
+              return formatTutorNotice(loc.errTooLong);
+            }
+
+            const apiUrl = resolveChatApiEndpoint();
+            if (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:' && apiUrl.startsWith('/')) {
+              return formatTutorNotice(loc.errFileProtocol);
+            }
+
+            const rawHistory = (extras && Array.isArray(extras.conversationHistory))
+              ? extras.conversationHistory
+              : [];
+            const history = rawHistory.slice(-4).map(item => ({
+              role: item.role === 'assistant' ? 'assistant' : 'user',
+              text: String(item.message || '').slice(0, 600)
+            }));
+
+            const controller = typeof AbortController === 'function' ? new AbortController() : null;
+            const timeoutId = controller ? setTimeout(() => controller.abort(), 28000) : null;
+
+            let response;
+            try {
+              response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                signal: controller ? controller.signal : undefined,
+                body: JSON.stringify({
+                  message: trimmed,
+                  lessonContext: collectActiveLessonContext(),
+                  history,
+                  lang: currentLang,
+                  track: currentTrack
+                })
+              });
+            } catch (err) {
+              if (err && err.name === 'AbortError') {
+                return formatTutorNotice(loc.errTimeout);
+              }
+              return formatTutorNotice(loc.errUnavailable);
+            } finally {
+              if (timeoutId) clearTimeout(timeoutId);
+            }
+
+            let data = null;
+            try {
+              data = await response.json();
+            } catch (_) {
+              data = null;
+            }
+
+            if (!response.ok) {
+              if (response.status === 404 || response.status === 405) {
+                return formatTutorNotice(loc.errStaticHost);
+              }
+              const serverMsg = data && (currentLang === 'ar' ? (data.errorAr || data.error) : (data.error || data.errorAr));
+              return formatTutorNotice(serverMsg || loc.errUnavailable);
+            }
+
+            updateCharCounter(0);
+            const rawReply = (data && typeof data.reply === 'string') ? data.reply : '';
+            if (!rawReply.trim()) {
+              return formatTutorNotice(loc.errUnavailable);
+            }
+            return normalizeLatexDelimiters(rawReply);
+          }
+        };
+      }
+
+      function mountChat() {
+        if (mounted) return;
+        const mountEl = document.getElementById('aiTutorMount');
+        const nluxCore = window['@nlux/core'];
+        if (!mountEl || !nluxCore || typeof nluxCore.createAiChat !== 'function') return;
+
+        const loc = getLocaleConfig();
+        const isPaper = document.body.classList.contains('day-paper-mode');
+
+        chatInstance = nluxCore.createAiChat()
+          .withAdapter(createAdapter())
+          .withDisplayOptions({
+            themeId: 'nova',
+            colorScheme: isPaper ? 'light' : 'dark',
+            width: '100%',
+            height: '100%'
+          })
+          .withComposerOptions({
+            placeholder: loc.placeholder,
+            submitShortcut: 'Enter',
+            autoFocus: false
+          })
+          .withConversationOptions({
+            layout: 'bubbles',
+            historyPayloadSize: 4,
+            autoScroll: true,
+            showWelcomeMessage: true,
+            conversationStarters: loc.starters
+          })
+          .withPersonaOptions({
+            assistant: {
+              name: loc.assistantName,
+              avatar: TUTOR_AVATAR_AI,
+              tagline: loc.assistantTagline
+            },
+            user: {
+              name: loc.userName,
+              avatar: TUTOR_AVATAR_USER
+            }
+          })
+          .withMessageOptions({
+            htmlSanitizer: (html) => sanitizeAndRenderKatexHtml(html),
+            showCodeBlockCopyButton: true
+          });
+
+        chatInstance.mount(mountEl);
+        mounted = true;
+        attachComposerListeners();
+        setTimeout(enforceComposerLimit, 80);
+      }
+
+      function syncTheme() {
+        if (!chatInstance || typeof chatInstance.updateProps !== 'function') return;
+        const isPaper = document.body.classList.contains('day-paper-mode');
+        chatInstance.updateProps({
+          displayOptions: {
+            themeId: 'nova',
+            colorScheme: isPaper ? 'light' : 'dark',
+            width: '100%',
+            height: '100%'
+          }
+        });
+      }
+
+      function syncLanguage() {
+        updateContextBadge();
+        if (!chatInstance || typeof chatInstance.updateProps !== 'function') return;
+        const loc = getLocaleConfig();
+        chatInstance.updateProps({
+          composerOptions: {
+            placeholder: loc.placeholder,
+            submitShortcut: 'Enter',
+            autoFocus: false
+          },
+          conversationOptions: {
+            layout: 'bubbles',
+            historyPayloadSize: 4,
+            autoScroll: true,
+            showWelcomeMessage: true,
+            conversationStarters: loc.starters
+          },
+          personaOptions: {
+            assistant: {
+              name: loc.assistantName,
+              avatar: TUTOR_AVATAR_AI,
+              tagline: loc.assistantTagline
+            },
+            user: {
+              name: loc.userName,
+              avatar: TUTOR_AVATAR_USER
+            }
+          }
+        });
+        setTimeout(enforceComposerLimit, 60);
+      }
+
+      function setOpen(nextState) {
+        isOpen = typeof nextState === 'boolean' ? nextState : !isOpen;
+        const drawer = document.getElementById('aiTutorDrawer');
+        const fab = document.getElementById('aiTutorFab');
+        if (!drawer || !fab) return;
+
+        if (isOpen && !mounted) mountChat();
+        updateContextBadge();
+
+        drawer.classList.toggle('open', isOpen);
+        drawer.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+        fab.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+
+        if (isOpen) {
+          setTimeout(() => {
+            enforceComposerLimit();
+            const mountEl = document.getElementById('aiTutorMount');
+            const ta = mountEl && typeof mountEl.querySelector === 'function' ? mountEl.querySelector('textarea') : null;
+            if (ta && typeof ta.focus === 'function') ta.focus();
+          }, 120);
+        } else if (typeof fab.focus === 'function') {
+          fab.focus();
+        }
+      }
+
+      if (typeof document.addEventListener === 'function') {
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && isOpen) {
+            e.preventDefault();
+            setOpen(false);
+          }
+        });
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => {
+            mountChat();
+            updateContextBadge();
+          });
+        } else {
+          mountChat();
+          updateContextBadge();
+        }
+      }
+
+      return {
+        toggle: (force) => setOpen(force),
+        isOpen: () => isOpen,
+        syncTheme,
+        syncLanguage,
+        updateContextBadge,
+        collectActiveLessonContext,
+        sanitizeAndRenderKatexHtml,
+        renderMarkdownWithKatex
+      };
+    })();
+
+    function toggleAiTutorDrawer(force) {
+      aiTutorCtrl.toggle(force);
     }
 
     // Initial Load: Opens cleanly on the Directory View
@@ -2618,6 +4199,8 @@
     renderCaseTables();
     renderExam('m1');
     renderExam('m2');
+    syncBilingualControls();
+    updateBackToTopUI();
   </script>
 </body>
 </html>

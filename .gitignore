@@ -1,12 +1,22 @@
 # Exclude Hashnode blog post from GitHub repository
 HASHNODE_BLOG.md
 
+# Local environment secrets (NEVER commit API keys)
+.env
+.env.local
+.env*.local
+
+# Node dependencies & Vercel local state
+node_modules/
+.vercel/
+
 # OS generated files
 .DS_Store
 Thumbs.db
 Desktop.ini
 
-# Editor and temporary artifacts
+# Editor, local AI agent configs, and temporary artifacts
+.agents/
 .vscode/
 *.swp
 *.tmp
